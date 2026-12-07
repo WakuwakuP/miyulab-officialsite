@@ -24,7 +24,7 @@
     "@babel/core": "^8.1.5",
     "@biomejs/biome": "^2.6.10",
     "@chromatic-com/storybook": "^5.6.1",
-    "@storybook/nextjs": "^10.6.9",
+    "@storybook/nextjs": "^11.0.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
