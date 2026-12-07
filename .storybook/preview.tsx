@@ -42,7 +42,7 @@ const preview: Preview = {
       appDirectory: true,
     },
     viewport: {
-      viewports: MY_VIEWPORTS,
+      options: MY_VIEWPORTS,
     },
   },
 }
