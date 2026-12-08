@@ -45,7 +45,7 @@
     "tsconfig-paths-webpack-plugin": "^4.2.0",
     "typescript": "^7.0.2",
     "vercel": "^68.6.0",
-    "vite": "^8.4.1"
+    "vite": "npm:^8.4.2"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,json,css}": [
