@@ -9,7 +9,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
     "cheerio": "^1.2.0",
-    "highlight.js": "^11.12.0",
+    "highlight.js": "^11.13.0",
     "microcms-js-sdk": "^3.6.0",
     "microcms-richedit-processer": "^1.2.0",
     "next": "^16.5.3",
@@ -43,8 +43,8 @@
     "sass": "^1.109.0",
     "storybook": "^11.0.7",
     "tsconfig-paths-webpack-plugin": "^4.2.0",
-    "typescript": "^7.0.2",
-    "vercel": "^69.1.0",
+    "typescript": "^7.1.2",
+    "vercel": "^69.4.0",
     "vite": "npm:^8.4.2"
   },
   "lint-staged": {
