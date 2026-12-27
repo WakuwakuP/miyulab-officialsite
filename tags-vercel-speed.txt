@@ -1,0 +1,317 @@
+{
+  [36mname[39m: [32m'@vercel/speed-insights'[39m,
+  [32m'dist-tags'[39m: {
+    [36mbeta[39m: [32m'2.1.0-canary'[39m,
+    [36mlatest[39m: [32m'2.1.1'[39m
+  },
+  [36mversions[39m: [
+    [32m'0.0.1-beta.1'[39m,
+    [32m'0.0.1-beta.2'[39m,
+    [32m'0.0.1-beta.3'[39m,
+    [32m'0.0.1-beta.5'[39m,
+    [32m'0.0.1-beta.6'[39m,
+    [32m'0.0.1-beta.7'[39m,
+    [32m'0.0.1'[39m,
+    [32m'0.0.2'[39m,
+    [32m'0.0.3-beta.0'[39m,
+    [32m'0.0.3'[39m,
+    [32m'0.0.4'[39m,
+    [32m'0.0.5'[39m,
+    [32m'0.0.6-beta.1'[39m,
+    [32m'0.0.6'[39m,
+    [32m'0.0.7'[39m,
+    [32m'0.0.8'[39m,
+    [32m'1.0.0'[39m,
+    [32m'1.0.1'[39m,
+    [32m'1.0.2'[39m,
+    [32m'1.0.3'[39m,
+    [32m'1.0.4'[39m,
+    [32m'1.0.5-beta.1'[39m,
+    [32m'1.0.5'[39m,
+    [32m'1.0.6'[39m,
+    [32m'1.0.7'[39m,
+    [32m'1.0.8'[39m,
+    [32m'1.0.9'[39m,
+    [32m'1.0.10'[39m,
+    [32m'1.0.11'[39m,
+    [32m'1.0.12'[39m,
+    [32m'1.0.13'[39m,
+    [32m'1.0.14'[39m,
+    [32m'1.1.0'[39m,
+    [32m'1.2.0-canary.1'[39m,
+    [32m'1.2.0-canary.2'[39m,
+    [32m'1.2.0-canary.3'[39m,
+    [32m'1.2.0-canary.4'[39m,
+    [32m'1.2.0'[39m,
+    [32m'1.3.0'[39m,
+    [32m'1.3.1'[39m,
+    [32m'2.0.0-canary.1'[39m,
+    [32m'2.0.0'[39m,
+    [32m'2.0.1-canary'[39m,
+    [32m'2.1.0-canary'[39m,
+    [32m'2.1.0'[39m,
+    [32m'2.1.1'[39m
+  ],
+  [36mtime[39m: {
+    [36mcreated[39m: [32m'2023-09-06T15:34:50.977Z'[39m,
+    [36mmodified[39m: [32m'2026-11-26T15:11:55.964Z'[39m,
+    [32m'0.0.1'[39m: [32m'2023-09-06T15:34:51.189Z'[39m,
+    [32m'0.0.1-beta.1'[39m: [32m'2023-09-11T06:28:45.437Z'[39m,
+    [32m'0.0.1-beta.2'[39m: [32m'2023-09-12T13:30:20.208Z'[39m,
+    [32m'0.0.1-beta.3'[39m: [32m'2023-09-21T10:26:26.711Z'[39m,
+    [32m'0.0.1-beta.5'[39m: [32m'2023-10-12T08:22:47.058Z'[39m,
+    [32m'0.0.1-beta.6'[39m: [32m'2023-10-13T15:01:47.981Z'[39m,
+    [32m'0.0.1-beta.7'[39m: [32m'2023-10-17T09:10:02.969Z'[39m,
+    [32m'0.0.2'[39m: [32m'2023-10-17T09:22:59.147Z'[39m,
+    [32m'0.0.3-beta.0'[39m: [32m'2023-10-18T14:55:36.964Z'[39m,
+    [32m'0.0.3'[39m: [32m'2023-10-19T06:12:34.934Z'[39m,
+    [32m'0.0.4'[39m: [32m'2023-10-27T20:23:33.142Z'[39m,
+    [32m'0.0.5'[39m: [32m'2023-11-20T16:49:49.875Z'[39m,
+    [32m'0.0.6-beta.1'[39m: [32m'2023-11-29T10:12:42.977Z'[39m,
+    [32m'0.0.6'[39m: [32m'2023-11-29T10:58:18.740Z'[39m,
+    [32m'0.0.7'[39m: [32m'2023-12-05T10:32:14.893Z'[39m,
+    [32m'0.0.8'[39m: [32m'2023-12-06T08:58:44.084Z'[39m,
+    [32m'1.0.0'[39m: [32m'2023-12-07T13:34:52.653Z'[39m,
+    [32m'1.0.1'[39m: [32m'2023-12-08T14:28:08.958Z'[39m,
+    [32m'1.0.2'[39m: [32m'2023-12-14T07:08:45.883Z'[39m,
+    [32m'1.0.3'[39m: [32m'2024-01-12T13:17:45.185Z'[39m,
+    [32m'1.0.4'[39m: [32m'2024-01-16T09:30:50.363Z'[39m,
+    [32m'1.0.5-beta.1'[39m: [32m'2024-01-17T16:06:40.499Z'[39m,
+    [32m'1.0.5'[39m: [32m'2024-01-18T09:30:04.621Z'[39m,
+    [32m'1.0.6'[39m: [32m'2024-01-22T09:02:39.013Z'[39m,
+    [32m'1.0.7'[39m: [32m'2024-01-22T16:13:35.085Z'[39m,
+    [32m'1.0.8'[39m: [32m'2024-01-25T13:25:17.983Z'[39m,
+    [32m'1.0.9'[39m: [32m'2024-01-30T08:51:47.514Z'[39m,
+    [32m'1.0.10'[39m: [32m'2024-02-14T16:41:07.165Z'[39m,
+    [32m'1.0.11'[39m: [32m'2024-05-24T09:54:54.200Z'[39m,
+    [32m'1.0.12'[39m: [32m'2024-06-12T08:11:09.277Z'[39m,
+    [32m'1.0.13'[39m: [32m'2024-10-22T06:52:42.651Z'[39m,
+    [32m'1.0.14'[39m: [32m'2024-10-25T09:23:18.774Z'[39m,
+    [32m'1.1.0'[39m: [32m'2024-11-07T14:29:34.533Z'[39m,
+    [32m'1.2.0-canary.1'[39m: [32m'2024-11-14T08:30:59.045Z'[39m,
+    [32m'1.2.0-canary.2'[39m: [32m'2024-11-21T16:45:15.051Z'[39m,
+    [32m'1.2.0-canary.3'[39m: [32m'2024-11-22T08:36:05.302Z'[39m,
+    [32m'1.2.0-canary.4'[39m: [32m'2024-11-25T11:27:08.971Z'[39m,
+    [32m'1.2.0'[39m: [32m'2025-02-10T16:30:04.851Z'[39m,
+    [32m'1.3.0'[39m: [32m'2025-12-01T13:04:28.683Z'[39m,
+    [32m'1.3.1'[39m: [32m'2025-12-02T13:08:31.545Z'[39m,
+    [32m'2.0.0-canary.1'[39m: [32m'2026-02-17T16:17:09.123Z'[39m,
+    [32m'2.0.0'[39m: [32m'2026-03-10T16:37:05.993Z'[39m,
+    [32m'2.0.1-canary'[39m: [32m'2026-06-19T16:19:53.821Z'[39m,
+    [32m'2.1.0-canary'[39m: [32m'2026-07-03T12:20:55.071Z'[39m,
+    [32m'2.1.0'[39m: [32m'2026-11-05T16:44:34.910Z'[39m,
+    [32m'2.1.1'[39m: [32m'2026-11-26T15:11:55.366Z'[39m
+  },
+  [36mlicense[39m: [32m'Apache-2.0'[39m,
+  [36mkeywords[39m: [
+    [32m'speed-insights'[39m,
+    [32m'vercel'[39m
+  ],
+  [36mrepository[39m: {
+    [36murl[39m: [32m'github:vercel/speed-insights'[39m,
+    [36mdirectory[39m: [32m'packages/web'[39m
+  },
+  [36mdescription[39m: [32m'Speed Insights is a tool for measuring web performance and providing suggestions for improvement.'[39m,
+  [36mmaintainers[39m: [
+    {
+      [36mname[39m: [32m'matheuss'[39m,
+      [36memail[39m: [32m'matheus.frndes@gmail.com'[39m
+    },
+    {
+      [36mname[39m: [32m'matt.straka'[39m,
+      [36memail[39m: [32m'matt.j.straka@gmail.com'[39m
+    },
+    {
+      [36mname[39m: [32m'vercel-release-bot'[39m,
+      [36memail[39m: [32m'infra+release@vercel.com'[39m
+    },
+    {
+      [36mname[39m: [32m'zeit-bot'[39m,
+      [36memail[39m: [32m'team@zeit.co'[39m
+    }
+  ],
+  [36mmain[39m: [32m'./dist/index.js'[39m,
+  [36mtypes[39m: [32m'./dist/index.d.ts'[39m,
+  [36mexports[39m: {
+    [32m'.'[39m: {
+      [36mimport[39m: [32m'./dist/index.mjs'[39m,
+      [36mbrowser[39m: [32m'./dist/index.mjs'[39m,
+      [36mrequire[39m: [32m'./dist/index.js'[39m
+    },
+    [32m'./vue'[39m: {
+      [36mimport[39m: [32m'./dist/vue/index.mjs'[39m,
+      [36mbrowser[39m: [32m'./dist/vue/index.mjs'[39m,
+      [36mrequire[39m: [32m'./dist/vue/index.js'[39m
+    },
+    [32m'./next'[39m: {
+      [36mimport[39m: [32m'./dist/next/index.mjs'[39m,
+      [36mbrowser[39m: [32m'./dist/next/index.mjs'[39m,
+      [36mrequire[39m: [32m'./dist/next/index.js'[39m
+    },
+    [32m'./nuxt'[39m: {
+      [36mimport[39m: [32m'./dist/nuxt/index.mjs'[39m,
+      [36mrequire[39m: [32m'./dist/nuxt/index.js'[39m
+    },
+    [32m'./astro'[39m: {
+      [36mimport[39m: [32m'./dist/astro/component.ts'[39m
+    },
+    [32m'./react'[39m: {
+      [36mimport[39m: [32m'./dist/react/index.mjs'[39m,
+      [36mbrowser[39m: [32m'./dist/react/index.mjs'[39m,
+      [36mrequire[39m: [32m'./dist/react/index.js'[39m
+    },
+    [32m'./remix'[39m: {
+      [36mimport[39m: [32m'./dist/remix/index.mjs'[39m,
+      [36mbrowser[39m: [32m'./dist/remix/index.mjs'[39m,
+      [36mrequire[39m: [32m'./dist/remix/index.js'[39m
+    },
+    [32m'./sveltekit'[39m: {
+      [36mtypes[39m: [32m'./dist/sveltekit/index.d.ts'[39m,
+      [36msvelte[39m: [32m'./dist/sveltekit/index.mjs'[39m
+    },
+    [32m'./nuxt/runtime'[39m: {
+      [36mimport[39m: [32m'./dist/nuxt/runtime/index.mjs'[39m,
+      [36mbrowser[39m: [32m'./dist/nuxt/runtime/index.mjs'[39m,
+      [36mrequire[39m: [32m'./dist/nuxt/runtime/index.js'[39m
+    },
+    [32m'./package.json'[39m: [32m'./package.json'[39m,
+    [32m'./sveltekit-next'[39m: {
+      [36mtypes[39m: [32m'./dist/sveltekit-next/index.d.mts'[39m,
+      [36msvelte[39m: [32m'./dist/sveltekit-next/index.svelte.js'[39m
+    }
+  },
+  [36mscripts[39m: {
+    [36mdev[39m: [32m'pnpm copy-astro && pnpm copy-sveltekit-next-package && tsup --watch'[39m,
+    [36mtest[39m: [32m'vitest'[39m,
+    [36mbuild[39m: [32m'tsup && pnpm copy-astro && pnpm copy-sveltekit-next-package'[39m,
+    [32m'copy-astro'[39m: [32m'cp -R src/astro dist/'[39m,
+    [32m'copy-sveltekit-next-package'[39m: [32m'mkdir -p dist/sveltekit-next && cp src/sveltekit-next/package.json dist/sveltekit-next/package.json'[39m
+  },
+  [36mversion[39m: [32m'2.1.1'[39m,
+  [36mdirectories[39m: {},
+  [36mpublishConfig[39m: {
+    [36mprovenance[39m: [33mtrue[39m
+  },
+  [36mtypesVersions[39m: {
+    [32m'*'[39m: {
+      [32m'*'[39m: [
+        [32m'dist/index.d.ts'[39m
+      ],
+      [36mvue[39m: [
+        [32m'dist/vue/index.d.ts'[39m
+      ],
+      [36mnext[39m: [
+        [32m'dist/next/index.d.ts'[39m
+      ],
+      [36mnuxt[39m: [
+        [32m'dist/nuxt/index.d.ts'[39m
+      ],
+      [36mreact[39m: [
+        [32m'dist/react/index.d.ts'[39m
+      ],
+      [36mremix[39m: [
+        [32m'dist/remix/index.d.ts'[39m
+      ],
+      [36msveltekit[39m: [
+        [32m'dist/sveltekit/index.d.ts'[39m
+      ],
+      [32m'nuxt/runtime'[39m: [
+        [32m'dist/nuxt/runtime/index.d.ts'[39m
+      ],
+      [32m'sveltekit-next'[39m: [
+        [32m'dist/sveltekit-next/index.d.mts'[39m
+      ]
+    }
+  },
+  [36mdevDependencies[39m: {
+    [36mvue[39m: [32m'^3.5.13'[39m,
+    [36mnext[39m: [32m'^14.0.4'[39m,
+    [36mtsup[39m: [32m'8.3.5'[39m,
+    [36mjsdom[39m: [32m'^25.0.1'[39m,
+    [36mreact[39m: [32m'^18.3.1'[39m,
+    [36msvelte[39m: [32m'^5.2.7'[39m,
+    [36mvitest[39m: [32m'^2.1.5'[39m,
+    [32m'@nuxt/kit'[39m: [32m'^4.2.0'[39m,
+    [32m'@swc/core'[39m: [32m'^1.9.2'[39m,
+    [36mcopyfiles[39m: [32m'^2.4.1'[39m,
+    [32m'react-dom'[39m: [32m'^18.3.1'[39m,
+    [32m'vue-router'[39m: [32m'^5.1.0'[39m,
+    [32m'@types/node'[39m: [32m'^22.9.1'[39m,
+    [32m'@nuxt/schema'[39m: [32m'^4.2.0'[39m,
+    [32m'@types/react'[39m: [32m'^18.3.12'[39m,
+    [32m'@sveltejs/kit'[39m: [32m'^3.0.0-next.0'[39m,
+    [32m'@remix-run/react'[39m: [32m'^2.14.0'[39m,
+    [32m'@testing-library/react'[39m: [32m'^16.0.1'[39m,
+    [32m'@testing-library/jest-dom'[39m: [32m'^6.6.3'[39m
+  },
+  [36mpeerDependencies[39m: {
+    [36mvue[39m: [32m'^3'[39m,
+    [36mnext[39m: [32m'>= 13'[39m,
+    [36mnuxt[39m: [32m'>= 3'[39m,
+    [36mreact[39m: [32m'^18 || ^19 || ^19.0.0-rc'[39m,
+    [36msvelte[39m: [32m'>= 4'[39m,
+    [32m'vue-router'[39m: [32m'^4 || ^5'[39m,
+    [32m'@sveltejs/kit'[39m: [32m'^1 || ^2 || ^3 || ^3.0.0-next.0'[39m
+  },
+  [36mpeerDependenciesMeta[39m: {
+    [36mvue[39m: {
+      [36moptional[39m: [33mtrue[39m
+    },
+    [36mnext[39m: {
+      [36moptional[39m: [33mtrue[39m
+    },
+    [36mnuxt[39m: {
+      [36moptional[39m: [33mtrue[39m
+    },
+    [36mreact[39m: {
+      [36moptional[39m: [33mtrue[39m
+    },
+    [36msvelte[39m: {
+      [36moptional[39m: [33mtrue[39m
+    },
+    [32m'vue-router'[39m: {
+      [36moptional[39m: [33mtrue[39m
+    },
+    [32m'@sveltejs/kit'[39m: {
+      [36moptional[39m: [33mtrue[39m
+    }
+  }
+}
+
+{
+  [36mtime[39m: {
+    [36mmodified[39m: [32m'2023-12-06T10:17:37.492Z'[39m,
+    [36mcreated[39m: [32m'2023-12-05T13:54:45.537Z'[39m,
+    [32m'3.2.13'[39m: [32m'2015-12-08T10:19:44.769Z'[39m,
+    [32m'1.0.0'[39m: [32m'2023-12-05T13:54:45.693Z'[39m,
+    [32m'1.0.1'[39m: [32m'2023-12-05T13:55:51.064Z'[39m,
+    [32m'1.0.3'[39m: [32m'2023-12-05T14:10:23.888Z'[39m,
+    [32m'1.0.4'[39m: [32m'2023-12-06T06:36:58.454Z'[39m,
+    [32m'1.0.5'[39m: [32m'2023-12-06T08:18:07.519Z'[39m,
+    [32m'1.0.6'[39m: [32m'2023-12-06T08:18:50.032Z'[39m
+  },
+  [36mname[39m: [32m'dist-tags'[39m,
+  [32m'dist-tags'[39m: {
+    [36mlatest[39m: [32m'1.0.4'[39m,
+    [36mnext[39m: [32m'1.0.1'[39m,
+    [36mtest[39m: [32m'1.0.4'[39m
+  },
+  [36mversions[39m: [
+    [32m'1.0.0'[39m,
+    [32m'1.0.1'[39m,
+    [32m'1.0.3'[39m,
+    [32m'1.0.4'[39m
+  ],
+  [36mmaintainers[39m: [
+    {
+      [36mname[39m: [32m'vb12'[39m,
+      [36memail[39m: [32m'vadym.balitskyi@gmail.com'[39m
+    }
+  ],
+  [36mlicense[39m: [32m'ISC'[39m,
+  [36mversion[39m: [32m'1.0.4'[39m,
+  [36mdependencies[39m: {
+    [36mlodash[39m: [32m'^4.16.0'[39m
+  },
+  [36mdirectories[39m: {}
+}
