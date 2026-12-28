@@ -35,10 +35,7 @@
       "!**/v0/**/*",
       "!**/tests/**/*",
       "!**/.storybook/MockAuth.tsx",
-      "!.github/cursor/render-package-upgrade-table.mjs",
-      "!tags-*.txt",
-      "!outdated-react.json",
-      "!.upgrade-react-tags.txt"
+      "!.github/cursor/render-package-upgrade-table.mjs"
     ]
   },
   "formatter": {
