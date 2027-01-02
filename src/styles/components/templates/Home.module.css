@@ -364,7 +364,7 @@
   }
 }
 
-@media (horizontal-viewport-segments: 2), (scripting: none) {
+@media (scripting: none) {
   .scroll {
     display: none;
   }
@@ -390,18 +390,6 @@
     pointer-events: auto;
     opacity: 1;
     transform: none;
-  }
-}
-
-@media (horizontal-viewport-segments: 2) {
-  .home {
-    left: 0;
-    width: 100%;
-    margin: 0;
-  }
-
-  .topArea {
-    display: none;
   }
 }
 

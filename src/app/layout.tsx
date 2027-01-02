@@ -1,11 +1,10 @@
 import '../styles/globals.css'
 
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { Footer, Header } from 'components/containers'
+import { Footer, Header, Main } from 'components/containers'
 import { CategoriesDropdown } from 'components/containers/CategoriesDropdown/CategoriesDropdown'
 import { GoogleAnalytics } from 'libs/gtag'
 import { type Metadata } from 'next'
-import SurfaceDuoProvider from 'providers/SurfaceDuoProvider'
 import { type ReactNode } from 'react'
 
 // Handle missing environment variables gracefully during build
@@ -63,13 +62,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         className={`${globalFont.className} font-mplus`}
         style={globalFont.style}
       >
-        <SurfaceDuoProvider
-          footer={<Footer />}
-          header={<Header categoriesDropdown={<CategoriesDropdown />} />}
-        >
-          {children}
-          <SpeedInsights />
-        </SurfaceDuoProvider>
+        <Header categoriesDropdown={<CategoriesDropdown />} />
+        <Main>{children}</Main>
+        <Footer />
+        <SpeedInsights />
       </body>
     </html>
   )
