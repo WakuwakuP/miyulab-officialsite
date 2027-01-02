@@ -42,6 +42,21 @@ export const HomeSections = ({ latest, profile }: HomeSectionsProps) => {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const layout = window.matchMedia(stackedLayout)
+    const viewport = window.visualViewport
+    let viewportHeight = 0
+    // Safari can resize just the visible area as its bars move. Measure it
+    // before any anchor jump so CSS and the scroll timeline agree.
+    const updateViewportHeight = () => {
+      const height =
+        (viewport?.scale === 1 && viewport.height) ||
+        document.documentElement.clientHeight ||
+        window.innerHeight
+      if (height === viewportHeight) return
+      viewportHeight = height
+      root.style.setProperty('--viewport-height', `${height}px`)
+    }
+    updateViewportHeight()
+
     let current = 0
     let target = 0
     let frame = 0
@@ -79,10 +94,7 @@ export const HomeSections = ({ latest, profile }: HomeSectionsProps) => {
       scrollTime(
         articles.getBoundingClientRect().top,
         bio.getBoundingClientRect().top,
-        Math.min(
-          articles.offsetTop || window.innerHeight,
-          document.documentElement.clientHeight,
-        ),
+        Math.min(articles.offsetTop || viewportHeight, viewportHeight),
       )
     const sync = (immediate = false) => {
       target = shortcut ?? measure()
@@ -119,13 +131,19 @@ export const HomeSections = ({ latest, profile }: HomeSectionsProps) => {
       root.toggleAttribute(
         'data-snap',
         panelsFit(
-          document.documentElement.clientHeight,
+          viewportHeight,
           articles.offsetTop,
           articles.offsetHeight,
           bio.offsetHeight,
         ),
       )
       sync()
+    }
+    const onResize = () => {
+      // Keep the last unzoomed height while the reader pinches to zoom.
+      if (viewport && viewport.scale !== 1) return
+      updateViewportHeight()
+      restore()
     }
     // A native anchor scroll physically crosses the article panel. Lock
     // the intended destination until scrolling ends, even on a long frame.
@@ -162,7 +180,8 @@ export const HomeSections = ({ latest, profile }: HomeSectionsProps) => {
     document.addEventListener('scrollend', recordPosition)
     window.addEventListener('hashchange', onHashChange)
     window.addEventListener('keydown', onKeyDown)
-    window.addEventListener('resize', restore)
+    window.addEventListener('resize', onResize)
+    viewport?.addEventListener('resize', onResize)
     layout.addEventListener('change', frameLayout)
     reduced.addEventListener('change', restore)
     return () => {
@@ -173,7 +192,8 @@ export const HomeSections = ({ latest, profile }: HomeSectionsProps) => {
       document.removeEventListener('scrollend', recordPosition)
       window.removeEventListener('hashchange', onHashChange)
       window.removeEventListener('keydown', onKeyDown)
-      window.removeEventListener('resize', restore)
+      window.removeEventListener('resize', onResize)
+      viewport?.removeEventListener('resize', onResize)
       layout.removeEventListener('change', frameLayout)
       reduced.removeEventListener('change', restore)
     }

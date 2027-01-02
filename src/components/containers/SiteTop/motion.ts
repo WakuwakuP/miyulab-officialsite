@@ -26,7 +26,7 @@ export const scrollTime = (
   height: number,
 ) => ease(latestTop, height) + ease(profileTop, height)
 
-// The browser rounds the viewport and sections sized with 100svh separately.
+// The browser rounds the viewport and section heights separately.
 // Allow one CSS pixel of drift, but keep taller sections freely scrollable.
 export const panelsFit = (
   viewport: number,
