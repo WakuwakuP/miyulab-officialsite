@@ -122,7 +122,7 @@ export const MiyuViewer = ({ ref, scene }: ViewerProps) => {
             srcSet={stackedPosters[poster]}
           />
           <Image
-            alt={label}
+            alt={ready ? '' : label}
             className={styles.poster}
             draggable={false}
             fetchPriority="high"
@@ -133,7 +133,13 @@ export const MiyuViewer = ({ ref, scene }: ViewerProps) => {
             width={1280}
           />
         </picture>
-        <div aria-hidden="true" className={styles.model} ref={layer} />
+        <div
+          aria-hidden={!ready}
+          aria-label={label}
+          className={styles.model}
+          ref={layer}
+          role="img"
+        />
       </div>
     </div>
   )

@@ -4,7 +4,7 @@ import {
   type MutationCallback,
   useMutationObserver,
 } from 'hooks/useMutationObserver'
-import { type ReactNode, type RefObject, useEffect, useRef } from 'react'
+import { type ReactNode, type RefObject, useRef } from 'react'
 
 interface MainProps {
   children: ReactNode
@@ -12,13 +12,6 @@ interface MainProps {
 
 export const Main = ({ children }: MainProps) => {
   const elemMain = useRef<HTMLElement>(null)
-
-  // The header and hero only need Latin. Load the larger unicode-range
-  // tables after hydration so they don't block the initial paint.
-  useEffect(() => {
-    void import('@fontsource/m-plus-1p/400.css')
-    void import('@fontsource/m-plus-1p/700.css')
-  }, [])
 
   const handleUnsetStyling: MutationCallback = (mutations) => {
     mutations.forEach((mutation) => {

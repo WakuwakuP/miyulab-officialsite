@@ -36,10 +36,13 @@ test('starts one model at the latest scroll position and falls back on context l
   const pending = Promise.withResolvers<MiyuModel>()
   mockCreate.mockReturnValue(pending.promise)
   const ref = createRef<MiyuHandle>()
-  const { container, rerender } = render(<MiyuViewer ref={ref} scene="top" />)
+  const { container, getByRole, rerender } = render(
+    <MiyuViewer ref={ref} scene="top" />,
+  )
   const canvas = container.querySelector('canvas')
   const source = container.querySelector('source')
   const poster = container.querySelector('img')
+  expect(getByRole('img')).toBe(poster)
   expect(source?.sizes).toContain('85vh')
   expect(decodeURIComponent(source?.srcset ?? '')).toContain(
     '/img/miyu/salute-mobile.webp&w=750',
@@ -59,8 +62,13 @@ test('starts one model at the latest scroll position and falls back on context l
   expect(model.draw.mock.calls).toEqual([
     [expect.objectContaining({ time: 1 })],
   ])
+  expect(getByRole('img')).toBe(canvas?.parentElement)
+  expect(poster?.alt).toBe('')
   ref.current?.seek(2)
   rerender(<MiyuViewer ref={ref} scene="profile" />)
+  expect(getByRole('img').getAttribute('aria-label')).toContain(
+    '胸に手を添えて',
+  )
   expect(container.querySelector('canvas')).toBe(canvas)
   expect(mockCreate).toHaveBeenCalledTimes(1)
   expect(model.draw).toHaveBeenLastCalledWith(
@@ -70,6 +78,8 @@ test('starts one model at the latest scroll position and falls back on context l
     canvas?.dispatchEvent(new Event('webglcontextlost', { cancelable: true }))
   })
   expect(model.dispose).toHaveBeenCalledTimes(1)
+  expect(getByRole('img')).toBe(poster)
+  expect(poster?.alt).toContain('胸に手を添えて')
   expect(decodeURIComponent(poster?.src ?? '')).toContain(
     '/img/miyu/look-up.webp',
   )
