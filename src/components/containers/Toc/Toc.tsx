@@ -1,5 +1,7 @@
 'use client'
 
+import '@fontsource/m-plus-1p/800.css'
+
 import { Link as Scroll } from 'react-scroll'
 
 import styles from 'styles/components/containers/Toc.module.css'

@@ -14,7 +14,11 @@ const Latest = ({ contents }: HomeProps) => (
     <h2>Latest</h2>
     <div className={styles.articles}>
       {contents.map((content) => (
-        <ContentCard content={content} key={content.id} />
+        <ContentCard
+          content={content}
+          key={content.id}
+          sizes="(width < 600px) min(90vw, 39vh), (aspect-ratio < 1/1) min(45vw, 380px), (width < 640px) 45vw, min(24vw, 39vh)"
+        />
       ))}
       {contents.length === 0 && <p>現在、公開中の記事はありません。</p>}
     </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import Image, { getImageProps } from 'next/image'
 import {
   type Ref,
   useEffect,
@@ -9,13 +9,31 @@ import {
   useState,
 } from 'react'
 import styles from 'styles/components/containers/SiteTop.module.css'
-import { type MiyuModel } from './miyuModel'
+import { createMiyuPlayer } from './miyuPlayer'
 import { type Scene, sceneAt, stackedLayout } from './motion'
 
 const posters = {
   latest: { label: '新着記事を紹介する', name: 'palm' },
   profile: { label: '胸に手を添えてこちらを見上げる', name: 'look-up' },
   top: { label: '右手を額に当てて敬礼', name: 'salute' },
+}
+
+// The stacked figure is 85% of a stage that's at least 540px tall.
+// Use vh in sizes so the mobile preload scanner and layout pick the same file.
+const stackedSizes = 'max(459px, 85vh)'
+const stackedPoster = (name: string) =>
+  getImageProps({
+    alt: '',
+    height: 1280,
+    sizes: stackedSizes,
+    src: `/img/miyu/${name}.webp`,
+    width: 1280,
+  }).props.srcSet
+
+const stackedPosters = {
+  latest: stackedPoster('palm-mobile'),
+  profile: stackedPoster('look-up'),
+  top: stackedPoster('salute-mobile'),
 }
 
 export interface MiyuHandle {
@@ -28,8 +46,8 @@ interface ViewerProps {
 }
 
 export const MiyuViewer = ({ ref, scene }: ViewerProps) => {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const model = useRef<MiyuModel | null>(null)
+  const layer = useRef<HTMLDivElement>(null)
+  const model = useRef<MiyuHandle | null>(null)
   const position = useRef(0)
   // Freeze the hidden poster to avoid fetching more images after the first draw.
   const [firstFrame, setFirstFrame] = useState<Scene | null>(null)
@@ -49,7 +67,7 @@ export const MiyuViewer = ({ ref, scene }: ViewerProps) => {
   )
 
   useEffect(() => {
-    const target = canvas.current
+    const target = layer.current
     const connection = (
       navigator as Navigator & { connection?: { saveData?: boolean } }
     ).connection
@@ -62,34 +80,21 @@ export const MiyuViewer = ({ ref, scene }: ViewerProps) => {
     const reset = () => {
       request?.abort()
       request = undefined
-      model.current?.dispose()
       model.current = null
       setFirstFrame(null)
-    }
-    const load = async (signal: AbortSignal) => {
-      try {
-        const { createMiyuModel } = await import('./miyuModel')
-        if (signal.aborted) return
-        const player = await createMiyuModel(target, signal)
-        if (signal.aborted) {
-          player.dispose()
-          return
-        }
-        model.current = player
-        // Scrolling may continue while the rig loads and shaders compile.
-        player.seek(position.current)
-        setFirstFrame(sceneAt(position.current))
-      } catch {
-        // Leave the current section's poster in place on failure.
-        if (!signal.aborted) reset()
-      }
     }
     const sync = () => {
       if (reduced.matches) {
         reset()
       } else if (visible && !document.hidden && !request) {
         request = new AbortController()
-        void load(request.signal)
+        model.current = createMiyuPlayer(target, {
+          onFailure: reset,
+          onReady: (drawn) =>
+            setFirstFrame(drawn ? sceneAt(position.current) : null),
+          signal: request.signal,
+        })
+        model.current.seek(position.current)
       }
     }
     const observer = new IntersectionObserver(([entry]) => {
@@ -97,18 +102,10 @@ export const MiyuViewer = ({ ref, scene }: ViewerProps) => {
       sync()
     })
     observer.observe(target)
-    const onLost = (event: Event) => {
-      event.preventDefault()
-      reset()
-    }
-    target.addEventListener('webglcontextlost', onLost)
-    target.addEventListener('webglcontextrestored', sync)
     document.addEventListener('visibilitychange', sync)
     reduced.addEventListener('change', sync)
     return () => {
       observer.disconnect()
-      target.removeEventListener('webglcontextlost', onLost)
-      target.removeEventListener('webglcontextrestored', sync)
       document.removeEventListener('visibilitychange', sync)
       reduced.removeEventListener('change', sync)
       reset()
@@ -119,33 +116,24 @@ export const MiyuViewer = ({ ref, scene }: ViewerProps) => {
     <div className={styles.actor}>
       <div className={styles.figure} data-ready={ready}>
         <picture>
-          {poster !== 'profile' && (
-            <source
-              media={stackedLayout}
-              srcSet={
-                poster === 'top'
-                  ? '/img/miyu/salute-mobile.webp'
-                  : '/img/miyu/palm-mobile.webp'
-              }
-            />
-          )}
+          <source
+            media={stackedLayout}
+            sizes={stackedSizes}
+            srcSet={stackedPosters[poster]}
+          />
           <Image
-            alt={ready ? '' : label}
+            alt={label}
             className={styles.poster}
             draggable={false}
             fetchPriority="high"
             height={1280}
             loading="eager"
+            sizes="min(80vw, max(540px, 100vh))"
             src={`/img/miyu/${posters[poster].name}.webp`}
-            unoptimized={true}
             width={1280}
           />
         </picture>
-        <canvas
-          aria-label={ready ? label : undefined}
-          className={styles.model}
-          ref={canvas}
-        />
+        <div aria-hidden="true" className={styles.model} ref={layer} />
       </div>
     </div>
   )

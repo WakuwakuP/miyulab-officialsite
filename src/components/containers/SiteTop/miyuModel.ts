@@ -13,18 +13,22 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { frameShot } from './camera'
 import { createHairMotion } from './hair'
 import { frameFade, miyuFragment, miyuVertex, surfaces } from './miyuShader'
-import { stackedLayout } from './motion'
+
+export interface MiyuFrame {
+  hidden: boolean
+  size: number
+  stacked: boolean
+  time: number
+  touch: boolean
+}
 
 export interface MiyuModel {
   dispose: () => void
-  seek: (time: number) => void
+  draw: (frame: MiyuFrame) => void
 }
 
-const maxSize = 1280
-const touchSize = 768
 const movingSize = 640
 const stillDelay = 100
-const pixelRatioLimit = 1.5
 const second = 1000
 const minFrameMs = 15
 const idleSize = 960
@@ -94,14 +98,9 @@ function prepareMeshes(scene: Group) {
 }
 
 export async function createMiyuModel(
-  canvas: HTMLCanvasElement,
-  signal: AbortSignal,
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  signal?: AbortSignal,
 ): Promise<MiyuModel> {
-  // Keep a single drawing buffer through the entire transition on tablets.
-  // Reallocating the multisampled canvas stalls the first and last frames.
-  const touch = window.matchMedia(
-    '(any-pointer: coarse) and (min-resolution: 1.5dppx)',
-  ).matches
   const renderer = new WebGLRenderer({
     alpha: true,
     antialias: true,
@@ -109,18 +108,15 @@ export async function createMiyuModel(
     powerPreference: 'low-power',
   })
   const camera = new PerspectiveCamera()
-  const layout = window.matchMedia(stackedLayout)
   let meshes: ReturnType<typeof prepareMeshes> | undefined
   let timer = 0
   let frame = 0
-  let observer: ResizeObserver | undefined
   const pause = () => {
     clearTimeout(timer)
     cancelAnimationFrame(frame)
   }
   const dispose = () => {
     pause()
-    observer?.disconnect()
     meshes?.dispose()
     renderer.dispose()
   }
@@ -133,43 +129,26 @@ export async function createMiyuModel(
     )
     meshes = prepareMeshes(scene)
     const { fade } = meshes
-    signal.throwIfAborted()
+    signal?.throwIfAborted()
     const mixer = new AnimationMixer(scene)
     const actions = animations.map((clip) => mixer.clipAction(clip))
     let action = actions[0]
-    let size = 0
-    let position = 0
+    let current: MiyuFrame
     if (renderer.extensions.has('KHR_parallel_shader_compile')) {
       await renderer.compileAsync(scene, camera)
-      signal.throwIfAborted()
+      signal?.throwIfAborted()
     }
 
-    const render = (limit = maxSize) => {
+    const render = (limit: number) => {
+      const { size, stacked, time, touch } = current
       const resolution = touch ? size : Math.min(size, limit)
       if (!resolution) return
       if (canvas.width !== resolution || canvas.height !== resolution) {
         renderer.setSize(resolution, resolution, false)
       }
-      frameFade(fade, position, layout.matches, resolution)
+      frameFade(fade, time, stacked, resolution)
       renderer.render(scene, camera)
     }
-    const measure = () =>
-      Math.min(
-        touch ? touchSize : maxSize,
-        Math.ceil(
-          canvas.clientHeight *
-            Math.min(window.devicePixelRatio, pixelRatioLimit),
-        ),
-      )
-    size = measure()
-    observer = new ResizeObserver(() => {
-      const nextSize = measure()
-      if (size === nextSize) return
-      size = nextSize
-      render()
-    })
-    observer.observe(canvas)
-
     const hair = createHairMotion(scene)
     let settledAt = 0
 
@@ -180,7 +159,6 @@ export async function createMiyuModel(
       frame = requestAnimationFrame(idle)
     }
     function idle(now: number) {
-      if (document.hidden) return
       if (now - lastDraw < minFrameMs) {
         wake()
         return
@@ -191,25 +169,21 @@ export async function createMiyuModel(
       const breeze = blowing
         ? Math.sin((Math.PI * phase) / breezeDuration) ** 2
         : 0
-      hair(now / second, position, breeze)
+      hair(now / second, current.time, breeze)
       const blink = Math.max(
         0,
         1 - Math.abs((2 * (phase - blinkStart)) / blinkDuration - 1),
       )
       meshes?.blink(Math.sin((blink * Math.PI) / 2))
-      render(blowing ? idleSize : maxSize)
+      render(blowing ? idleSize : current.size)
       if (blowing) wake()
-      else timer = window.setTimeout(wake, idleCycle - phase)
+      else timer = self.setTimeout(wake, idleCycle - phase)
     }
-    const resume = () => {
+    const draw = (view: MiyuFrame) => {
       pause()
-      if (!document.hidden) wake()
-    }
-    document.addEventListener('visibilitychange', resume)
-    const seek = (time: number) => {
-      position = time
-      pause()
-      const stacked = layout.matches
+      current = view
+      if (view.hidden) return
+      const { stacked, time } = view
       const next = actions[stacked ? 1 : 0]
       if (action !== next) {
         action.stop()
@@ -223,19 +197,10 @@ export async function createMiyuModel(
       meshes?.blink(0)
       settledAt = performance.now()
       hair(settledAt / second, time, 0)
-      render(Number.isInteger(time) ? maxSize : movingSize)
-      timer = window.setTimeout(wake, stillDelay)
+      render(Number.isInteger(time) ? view.size : movingSize)
+      timer = self.setTimeout(wake, stillDelay)
     }
-    const reframe = () => seek(position)
-    layout.addEventListener('change', reframe)
-    return {
-      dispose() {
-        document.removeEventListener('visibilitychange', resume)
-        layout.removeEventListener('change', reframe)
-        dispose()
-      },
-      seek,
-    }
+    return { dispose, draw }
   } catch (error) {
     dispose()
     throw error

@@ -1,8 +1,10 @@
 import '../styles/globals.css'
 
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { Footer, Header, Main } from 'components/containers'
 import { CategoriesDropdown } from 'components/containers/CategoriesDropdown/CategoriesDropdown'
+import Footer from 'components/containers/Footer'
+import Header from 'components/containers/Header'
+import Main from 'components/containers/Main'
 import { GoogleAnalytics } from 'libs/gtag'
 import { type Metadata } from 'next'
 import { type ReactNode } from 'react'
@@ -14,15 +16,14 @@ const SITE_DESCRIPTION = process.env.SITE_DESCRIPTION
 const SITE_NAME = process.env.SITE_NAME ?? SITE_TITLE
 const TWITTER_HANDLE = process.env.TWITTER_HANDLE
 const TWITTER_SITE = process.env.TWITTER_SITE
-
-// Use CSS-based font loading to avoid network issues during build
-const globalFont = {
-  className: 'font-mplus',
-  style: {
-    fontFamily:
-      '"M PLUS 1p", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif',
-  },
-}
+// A standalone Next server doesn't serve the Vercel Insights endpoint.
+const hasSpeedInsights =
+  process.env.NODE_ENV === 'development' ||
+  process.env.VERCEL === '1' ||
+  Boolean(
+    process.env.NEXT_PUBLIC_VERCEL_OBSERVABILITY_BASEPATH ||
+      process.env.NEXT_PUBLIC_VERCEL_OBSERVABILITY_CLIENT_CONFIG,
+  )
 
 export const revalidate = 600
 
@@ -48,24 +49,20 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html data-scroll-behavior="smooth" lang="ja">
       <head>
-        {process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_TOKEN && (
+        {Boolean(process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_TOKEN) && (
           <script
             async={true}
             crossOrigin="anonymous"
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_TOKEN}`}
           />
         )}
-        <script async={true} src="https://platform.twitter.com/widgets.js" />
         <GoogleAnalytics />
       </head>
-      <body
-        className={`${globalFont.className} font-mplus`}
-        style={globalFont.style}
-      >
+      <body>
         <Header categoriesDropdown={<CategoriesDropdown />} />
         <Main>{children}</Main>
         <Footer />
-        <SpeedInsights />
+        {hasSpeedInsights ? <SpeedInsights /> : null}
       </body>
     </html>
   )

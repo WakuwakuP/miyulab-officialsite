@@ -1,6 +1,7 @@
 {
   "_id": "miyulab-officialsite@0.1.0",
   "dependencies": {
+    "@fontsource/m-plus-1p": "^6.0.1",
     "@tsparticles/engine": "^4.6.0",
     "@tsparticles/nextjs": "^4.6.0",
     "@tsparticles/react": "^4.6.0",

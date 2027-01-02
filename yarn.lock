@@ -3166,6 +3166,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/m-plus-1p@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "@fontsource/m-plus-1p@npm:6.0.1"
+  checksum: 970b9069872449a451d7ad36169806dfb0226c098126009d7ad75b4d21b6e830799e0663db9e1de051f7012bc6cd7fa1d544cfa3142cc40895bbba37f19aa6f0
+  languageName: node
+  linkType: hard
+
 "@img/colour@npm:^1.1.0":
   version: 1.1.0
   resolution: "@img/colour@npm:1.1.0"
@@ -12645,6 +12652,7 @@ __metadata:
     "@babel/core": "npm:^8.1.9"
     "@biomejs/biome": "npm:^2.6.12"
     "@chromatic-com/storybook": "npm:^5.6.2"
+    "@fontsource/m-plus-1p": "npm:^6.0.1"
     "@storybook/nextjs": "npm:^11.1.0"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"

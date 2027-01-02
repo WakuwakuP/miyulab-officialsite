@@ -2,6 +2,8 @@ import { type Preview } from '@storybook/nextjs'
 import { allModes } from './modes'
 
 import '../src/styles/globals.css'
+import '@fontsource/m-plus-1p/400.css'
+import '@fontsource/m-plus-1p/700.css'
 
 const MY_VIEWPORTS = {
   desktop: {
