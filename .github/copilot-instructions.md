@@ -194,7 +194,6 @@ export const Default: Story = {
 #### Responsive Design
 - Mobile-first approach with CSS media queries
 - Use container queries for component-level responsive design
-- Support for Surface Duo dual-screen layout
 
 #### Component Styling
 - Prefer CSS Modules for component-specific styles

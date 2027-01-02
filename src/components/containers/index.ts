@@ -1,6 +1,7 @@
 export { default as ContentCard } from './ContentCard'
 export { default as Footer } from './Footer'
 export { default as Header } from './Header'
+export { default as Main } from './Main'
 export { default as Pagination } from './Pagination'
 export { default as SiteTop } from './SiteTop'
 export { default as Toc } from './Toc'
