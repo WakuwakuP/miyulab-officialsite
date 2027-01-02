@@ -30,6 +30,7 @@ export function createMiyuPlayer(
   let time = 0
   let size = measure()
   let model: MiyuModel | undefined
+  let localRequest: AbortController | undefined
   const draw = () => {
     model?.draw({
       hidden: document.hidden,
@@ -50,7 +51,9 @@ export function createMiyuPlayer(
   document.addEventListener('visibilitychange', draw, { signal })
   signal.addEventListener('abort', () => {
     observer.disconnect()
+    localRequest?.abort()
     model?.dispose()
+    model = undefined
     layer.replaceChildren()
   })
 
@@ -60,42 +63,45 @@ export function createMiyuPlayer(
     layer.replaceChildren(canvas)
     return canvas
   }
-  const loadLocal = async () => {
+  const loadLocal = async (request: AbortController) => {
     const canvas = newCanvas()
-    let lost = false
     canvas.addEventListener(
       'webglcontextlost',
       (event) => {
         event.preventDefault()
-        lost = true
+        // Cancel only this canvas. The player must survive until restoration.
+        request.abort()
         model?.dispose()
         model = undefined
         onReady(false)
+        canvas.addEventListener('webglcontextrestored', fallback, {
+          once: true,
+          signal,
+        })
       },
-      { signal },
+      { signal: request.signal },
     )
-    canvas.addEventListener('webglcontextrestored', fallback, {
-      once: true,
-      signal,
-    })
     const { createMiyuModel } = await import('./miyuModel')
-    if (signal.aborted) return
-    const local = await createMiyuModel(canvas, signal)
-    if (signal.aborted || lost) {
+    if (request.signal.aborted) return
+    const local = await createMiyuModel(canvas, request.signal)
+    if (request.signal.aborted) {
       local.dispose()
       return
     }
     model = local
     draw()
-    onReady(true)
+    if (!request.signal.aborted) onReady(true)
   }
   const fallback = () => {
     if (signal.aborted) return
+    localRequest?.abort()
     model?.dispose()
     model = undefined
     onReady(false)
-    loadLocal().catch(() => {
-      if (!signal.aborted) onFailure()
+    const request = new AbortController()
+    localRequest = request
+    loadLocal(request).catch(() => {
+      if (!request.signal.aborted) onFailure()
     })
   }
 

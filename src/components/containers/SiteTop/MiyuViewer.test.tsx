@@ -83,12 +83,45 @@ test('starts one model at the latest scroll position and falls back on context l
   expect(decodeURIComponent(poster?.src ?? '')).toContain(
     '/img/miyu/look-up.webp',
   )
+  const replacement = { dispose: jest.fn<() => void>(), draw: jest.fn() }
+  mockCreate.mockResolvedValueOnce(replacement)
   act(() => {
     canvas?.dispatchEvent(new Event('webglcontextrestored'))
   })
-  await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(2))
-  expect(model.draw).toHaveBeenLastCalledWith(
-    expect.objectContaining({ time: 2 }),
+  await waitFor(() =>
+    expect(replacement.draw).toHaveBeenCalledWith(
+      expect.objectContaining({ time: 2 }),
+    ),
+  )
+  const current = container.querySelector('canvas')
+  expect(current).not.toBe(canvas)
+  act(() => {
+    canvas?.dispatchEvent(new Event('webglcontextlost', { cancelable: true }))
+  })
+  expect(replacement.dispose).not.toHaveBeenCalled()
+  expect(getByRole('img')).toBe(current?.parentElement)
+})
+
+test('recovers when a pending load rejects after context loss', async () => {
+  const pending = Promise.withResolvers<MiyuModel>()
+  const replacement = { dispose: jest.fn<() => void>(), draw: jest.fn() }
+  mockCreate
+    .mockReturnValueOnce(pending.promise)
+    .mockResolvedValueOnce(replacement)
+  const { container, getByRole } = render(<MiyuViewer scene="top" />)
+  await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(1))
+  const canvas = container.querySelector('canvas')
+  await act(async () => {
+    canvas?.dispatchEvent(new Event('webglcontextlost', { cancelable: true }))
+    pending.reject(new Error('Context lost during load'))
+  })
+  expect(getByRole('img')).toBe(container.querySelector('img'))
+  act(() => {
+    canvas?.dispatchEvent(new Event('webglcontextrestored'))
+  })
+  await waitFor(() => expect(replacement.draw).toHaveBeenCalledTimes(1))
+  expect(getByRole('img')).toBe(
+    container.querySelector('canvas')?.parentElement,
   )
 })
 
