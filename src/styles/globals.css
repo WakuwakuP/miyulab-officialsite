@@ -180,6 +180,10 @@ a.btn:hover {
 @media (prefers-reduced-motion: no-preference) {
   html:has([data-miyu-home]) {
     scroll-behavior: smooth;
+    scroll-snap-type: y proximity;
+  }
+
+  html:has([data-miyu-home][data-snap]) {
     scroll-snap-type: y mandatory;
   }
 }

@@ -73,11 +73,15 @@ export const HomeSections = ({ latest, profile }: HomeSectionsProps) => {
       previous = now
       frame = atTarget(current, target) ? 0 : requestAnimationFrame(animate)
     }
+    // Keep the current pose while the reader scrolls through a tall panel.
     const measure = () =>
       scrollTime(
         articles.getBoundingClientRect().top,
         bio.getBoundingClientRect().top,
-        articles.offsetTop || window.innerHeight,
+        Math.min(
+          articles.offsetTop || window.innerHeight,
+          document.documentElement.clientHeight,
+        ),
       )
     const sync = (immediate = false) => {
       target = shortcut ?? measure()
@@ -111,6 +115,14 @@ export const HomeSections = ({ latest, profile }: HomeSectionsProps) => {
     }
     const restore = () => {
       if (reduced.matches) shortcut = undefined
+      const height = document.documentElement.clientHeight
+      root.toggleAttribute(
+        'data-snap',
+        articles.offsetTop > 0 &&
+          articles.offsetTop <= height &&
+          articles.offsetHeight <= height &&
+          bio.offsetHeight <= height,
+      )
       sync()
     }
     // A native anchor scroll physically crosses the article panel. Lock
@@ -140,6 +152,10 @@ export const HomeSections = ({ latest, profile }: HomeSectionsProps) => {
       initial.scrollIntoView({ behavior: 'instant' })
     sync(true)
     if (window.location.hash === '#top') recordPosition()
+    // Fonts and card sizes can change after the initial layout.
+    const panels = new ResizeObserver(restore)
+    panels.observe(articles, { box: 'border-box' })
+    panels.observe(bio, { box: 'border-box' })
     window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('scrollend', recordPosition)
     window.addEventListener('hashchange', onHashChange)
@@ -148,6 +164,7 @@ export const HomeSections = ({ latest, profile }: HomeSectionsProps) => {
     layout.addEventListener('change', frameLayout)
     reduced.addEventListener('change', restore)
     return () => {
+      panels.disconnect()
       cancelAnimationFrame(frame)
       window.clearTimeout(hashTimer)
       window.removeEventListener('scroll', onScroll)

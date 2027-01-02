@@ -454,6 +454,13 @@
   }
 }
 
+/* The sticky stage can be taller than the visible part of a short screen. */
+@media (height < 540px) {
+  .topArea .scroll {
+    bottom: calc(100% - 97.5svh);
+  }
+}
+
 @media (width < 600px) and (max-height: 610px) {
   .home {
     --present-scale: 0.52;
