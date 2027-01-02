@@ -1,57 +1,367 @@
 .siteTop {
+  --ink: var(--main-color);
+  --paper: var(--main-bg-color);
+  --pink: #ff77ff4d;
+  --blue: #77ffff4d;
+  --yellow: #ffff774d;
+  /* The return spans 2 to 3. Only the profile and top have weight there. */
+  --time: var(--progress, 0);
+  --motion-time: var(--motion, 0);
+  --latest: max(0, min(var(--time), 2 - var(--time)));
+  --profile: max(0, min(var(--time) - 1, 3 - var(--time)));
+  --reading: calc(var(--latest) + var(--profile));
+  --size: var(--shot-size, min(100svh, 80vw));
+  --half: var(--half-width, 44vw);
+  /* Anchor each pose by its outermost visible edge in the camera frame. */
+  --right-x: calc(var(--half) - (0.4 - 0.2 * var(--profile)) * var(--size));
+  --palm-x: calc(0.43 * var(--size) - var(--half));
+  /* Finish the horizontal pan before the fingers settle. */
+  --travel: clamp(0, (var(--latest) - 0.1) / 0.8, 1);
+  --pan: calc(var(--travel) * var(--travel) * (3 - 2 * var(--travel)));
+  --overhead: calc(
+    max(0, var(--motion-time) - 3) *
+    max(0, var(--time) - 2) *
+    4
+  );
+  --center: calc(
+    50cqw +
+    var(--right-x) *
+    (1 - var(--pan)) +
+    var(--palm-x) *
+    var(--pan) -
+    0.56 *
+    var(--overhead) *
+    var(--size) *
+    0.42
+  );
+  --focus: calc(var(--center) + var(--size) * (0.05 - 0.15 * var(--reading)));
+  /* Only the forward orbit needs the full vertical clearance. */
+  --rise: calc(
+    4 *
+    var(--profile) *
+    var(--latest) *
+    clamp(0.33, 4 - var(--motion-time), 1)
+  );
   position: relative;
-  box-sizing: border-box;
   height: 100%;
+  container-type: size;
+  overflow: hidden;
+  color: var(--ink);
+  user-select: none;
+  background: var(--paper);
+  isolation: isolate;
+}
+
+.backdrop,
+.field,
+.bubbles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop {
+  z-index: -1;
+  background: linear-gradient(
+    117deg,
+    transparent 35%,
+    #0000000a 35% 36%,
+    transparent 36% 39%,
+    #00000008 39% 56%,
+    transparent 56%
+  );
+}
+
+/* Same three translucent colours as the site's original particle background. */
+.bubbles {
+  background:
+    radial-gradient(circle 11cqmin at 7% 24%, var(--blue) 99%, transparent),
+    radial-gradient(circle 6cqmin at 28% 13%, var(--pink) 98%, transparent),
+    radial-gradient(circle 2.8cqmin at 32% 17%, var(--pink) 96%, transparent),
+    radial-gradient(circle 14cqmin at 37% 90%, var(--yellow) 99%, transparent),
+    radial-gradient(circle 8cqmin at 33% 80%, var(--blue) 98%, transparent),
+    radial-gradient(circle 5cqmin at 2% 71%, var(--pink) 98%, transparent),
+    radial-gradient(circle 17cqmin at 91% 34%, var(--yellow) 99%, transparent),
+    radial-gradient(circle 7cqmin at 85% 46%, var(--pink) 98%, transparent),
+    radial-gradient(circle 23cqmin at 79% 93%, var(--blue) 99%, transparent),
+    radial-gradient(circle 7cqmin at 56% 8%, var(--blue) 98%, transparent);
+}
+
+.backdrop::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-image: radial-gradient(var(--ink) 1.25px, transparent 1.6px);
+  background-size: 7px 7px;
+  opacity: 0.16;
+  mask-image:
+    radial-gradient(ellipse 40% 70% at -5% 106%, black, transparent 88%),
+    radial-gradient(ellipse 26% 70% at 101% 92%, black 10%, transparent 98%);
+}
+
+.field::before,
+.field::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(135deg, var(--pink), var(--blue));
+  opacity: calc(1 - var(--latest));
+  clip-path: polygon(59% 0, 100% 0, 100% 100%, 30% 100%);
+}
+
+.field::after {
+  opacity: var(--latest);
+  transform: scaleX(-1);
+}
+
+.ring {
+  --ring-position: translate(calc(var(--focus) - 50%), -50%);
+  position: absolute;
+  top: 52%;
+  left: 0;
+  width: min(58cqw, 89cqh);
+  aspect-ratio: 1;
+  background: var(--pink);
+  border: min(2.3cqw, 3.7cqh) solid #ffffffa6;
+  border-radius: 50%;
+  transform: var(--ring-position);
+  transition: translate 0.65s ease-out;
+  animation: pulse 0.6s ease-out;
+}
+
+.ring::before,
+.ring::after {
+  position: absolute;
+  inset: -9%;
+  content: "";
+  border: 2px solid #ffffffd0;
+  border-radius: 50%;
+}
+
+.ring::after {
+  inset: -12%;
+  background: repeating-conic-gradient(
+    var(--ink) 0 0.28deg,
+    transparent 0.28deg 3deg
+  );
+  border: 0;
+  clip-path: polygon(72% 14%, 100% 14%, 100% 32%, 0 76%, 0 100%, 31% 100%);
+  mask-image: radial-gradient(closest-side, transparent 97%, black 97%);
+  transform: rotate(calc(-100deg * var(--latest) - 90deg * var(--overhead)));
+}
+
+.spark,
+.impact {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(8cqw, 13cqh);
+}
+
+.spark {
+  --spark-x: clamp(
+    4cqw,
+    var(--focus) +
+    (0.25 - 0.67 * var(--pan)) *
+    var(--size),
+    89cqw
+  );
+  --spark-y: calc(18cqh - 6cqh * var(--profile));
+  transform: translate(var(--spark-x), var(--spark-y))
+    rotate(calc(8deg - 90deg * var(--latest)));
+}
+
+.impact {
+  --impact-x: calc(var(--focus) - var(--size) * 0.41);
+  --impact-y: 15cqh;
+  width: min(6.6cqw, 10cqh);
+  transform: translate(var(--impact-x), var(--impact-y)) rotate(-9deg);
 }
 
 .title {
-  position: absolute;
-  top: calc(50% - (3.5rem / 2));
-  left: 50%;
-  z-index: 2;
-  font-size: 2rem;
-  font-weight: 700;
-  text-align: center;
-  letter-spacing: 0.1rem;
-  text-shadow:
-    1px 1px 0px var(--main-bg-color),
-    -1px -1px 0px var(--main-bg-color),
-    -1px 1px 0px var(--main-bg-color),
-    1px -1px 0px var(--main-bg-color),
-    1px 1px 0px var(--main-bg-color),
-    0px -1px 0px var(--main-bg-color),
-    0px 1px 0px var(--main-bg-color),
-    1px 0px 0px var(--main-bg-color),
-    -1px 0px 0px var(--main-bg-color);
-  transform: translate(-50%, -50%);
-}
-
-.bgImageWrapper {
   position: relative;
-  top: 0;
-  right: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
+  top: 50%;
+  z-index: 2;
+  padding-left: var(--gutter, 10%);
+  margin: 0;
+  font-size: var(--heading-size, 4rem);
+  font-weight: 700;
+  letter-spacing: 0.1rem;
+  text-shadow: var(--heading-shadow);
+  pointer-events: none;
+  opacity: max(0, 1 - 2.8 * var(--reading));
+  transform: translateY(-50%);
 }
 
-.bgImage {
+.actor {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 0%;
+  inset: 0;
+  pointer-events: none;
 }
 
-@media screen and (min-width: 768px) {
-  .title {
-    left: 10%;
-    transform: translateY(-50%);
+.figure {
+  position: absolute;
+  top: max(100% - var(--size), 64px - 14cqh);
+  left: 0;
+  height: var(--size);
+  aspect-ratio: 1;
+  transform: translateX(calc(var(--center) - 50%));
+  transform-origin: 50% 0;
+}
+
+.poster,
+.model {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.model {
+  opacity: 0;
+}
+
+.figure[data-ready="true"] .model {
+  opacity: 1;
+  transition: opacity 0.2s;
+}
+
+.figure[data-ready="true"] .poster {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* Reveal the accent with the salute, after the framing has settled. */
+.impact {
+  --windup: min((var(--motion-time) - 2) * 4, (2.79 - var(--motion-time)) * 24);
+  opacity: clamp(0, 1 - 2.8 * var(--reading) - max(0, var(--windup)), 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .figure {
+    translate: calc(var(--x, 0) * 1.6cqw) 0;
+    transition: translate 0.4s ease;
   }
 
-  .bgImage {
-    width: 70%;
+  .ring {
+    translate: calc(var(--x, 0) * -2.5cqw) calc(var(--y, 0) * -2cqh);
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0;
+    transform: var(--ring-position) scale(0.85) rotate(-17deg);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .ring {
+    border-color: #ffffff40;
+  }
+}
+
+@media (aspect-ratio < 1 / 1), (width < 640px) {
+  .title {
+    top: calc(10% + 1.75rem);
+    padding-left: 0;
+    font-size: min(4rem, 14cqw, 8cqh);
+    text-align: center;
+  }
+
+  .field::before,
+  .field::after {
+    clip-path: polygon(76% 0, 100% 0, 100% 100%, 0 100%, 0 80%);
+  }
+
+  .figure {
+    --figure-y: calc(
+      16cqh -
+      (20cqh - 56px) *
+      var(--reading) +
+      15cqh *
+      var(--rise) +
+      8.8cqh *
+      var(--overhead)
+    );
+    top: 0;
+    height: 85cqh;
+    transform: translate(
+        calc(46cqw + 4cqw * var(--reading) - 50%),
+        var(--figure-y)
+      )
+      scale(
+        calc(
+          1 -
+          var(--reading) +
+          var(--present-scale, 0.56) *
+          var(--latest) +
+          var(--profile-scale, 0.63) *
+          var(--profile)
+        )
+      );
+  }
+
+  /* WebGL applies this fade in its existing draw pass. Only the still image
+     needs a CSS mask, which would otherwise cover the full canvas on Retina. */
+  .poster {
+    mask-image: linear-gradient(
+      black calc(100% - 36% * var(--latest) - 19% * var(--profile)),
+      transparent calc(101% - 14% * var(--latest) - 2% * var(--profile))
+    );
+  }
+
+  .ring {
+    --ring-y: calc(
+      48cqh -
+      13cqh *
+      var(--reading) +
+      10cqh *
+      var(--rise) +
+      4.95cqh *
+      var(--overhead)
+    );
+    --ring-position: translate(-50%, calc(var(--ring-y) - 50%));
+    top: 0;
+    left: 50%;
+    width: min(108cqw, 73cqh);
+    border-width: 5cqw;
+  }
+
+  .spark {
+    --spark-y: 17cqh;
+    --spark-x: 80cqw;
+    width: 13cqw;
+  }
+
+  .impact {
+    --impact-y: 30cqh;
+    --impact-x: 5cqw;
+    width: 11cqw;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the static gradients out of the moving ring's repaint area. */
+  .bubbles,
+  .ring,
+  .ring::after {
+    will-change: transform;
+  }
+
+  .field::before,
+  .field::after {
+    will-change: opacity;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siteTop *,
+  .siteTop *::before,
+  .siteTop *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

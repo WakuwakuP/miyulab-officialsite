@@ -1,68 +1,532 @@
-/* .homeContainer {
-  margin-top: -3.5rem;
-} */
-
-.topAreaWrapper {
+.home {
+  --screen: max(100svh, 540px);
+  /* Frame the visible silhouette and copy as a single centered composition.
+     The canvas is square and its transparent margins vary with the pose. */
+  --shot-size: min(var(--screen), 80vw);
+  --half-width: min(44vw, max(18rem, var(--screen) * 0.65));
+  --gutter: calc(50vw - var(--half-width));
+  --heading-size: min(6.4vw, 9svh, clamp(4rem, 6svh, 5.25rem));
   position: relative;
-  height: 100vh;
-  margin-top: -3.5rem;
+  left: 50%;
+  width: 100vw;
+  margin: -3.5rem 0 0 -50vw;
+}
+
+.home::before {
+  display: block;
+  height: 1px;
+  margin-bottom: -1px;
+  content: "";
+  scroll-snap-align: start;
 }
 
 .topArea {
-  position: absolute;
+  --distance: min(var(--progress, 0), 3 - var(--progress, 0));
+  position: sticky;
   top: 0;
-  left: 50%;
-  width: 100vw;
-  height: 100%;
-  transform: translateX(-50%);
+  height: var(--screen);
 }
-.topAreaBackground {
+
+.latest,
+.profile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--screen);
+  padding: max(4.5rem, 9svh) var(--gutter);
+  pointer-events: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.latest {
+  --distance: max(1 - var(--progress, 0), var(--progress, 0) - 1);
+}
+
+.profile {
+  --distance: max(2 - var(--progress, 0), var(--progress, 0) - 2);
+}
+
+.scroll {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-}
-.topAreaContent {
-  height: 100vh;
-  padding-top: 3.5rem;
-}
-
-.newContents {
+  bottom: 5%;
+  left: max(4rem, var(--gutter));
+  z-index: 1;
   display: flex;
-  flex-wrap: wrap;
+  gap: 0.68em;
+  align-items: center;
+  font-size: clamp(0.875rem, 1vw, 1.125rem);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+  pointer-events: auto;
+  opacity: clamp(0, 1.25 - 4 * var(--distance), 1);
+  transition: transform 0.2s;
 }
 
-.newContents > section {
+.scroll:hover {
+  color: var(--main-color);
+}
+
+.scroll svg {
+  width: 2.9em;
+  height: 2.9em;
+  padding: 0.65em;
+  border: 2px solid;
+  border-radius: 50%;
+  stroke-width: 3;
+}
+
+.scroll:focus-visible {
+  outline: 4px solid var(--link-hover-text-color);
+  outline-offset: 5px;
+}
+
+@media (hover: hover) {
+  .scroll:hover {
+    transform: translateY(4px);
+  }
+}
+
+.panel {
+  --reveal: clamp(0, 1.25 - var(--distance) * 4, 1);
+  width: var(--half-width);
+  opacity: var(--reveal);
+  transform: translateY(calc((1 - var(--reveal)) * 2rem));
+}
+
+.home[data-miyu-home="latest"] .latest .panel,
+.home[data-miyu-home="profile"] .profile .panel {
+  pointer-events: auto;
+}
+
+.panel:focus-within {
+  pointer-events: auto;
+  opacity: 1;
+  transform: none;
+}
+
+.panel h2 {
+  margin: 0 0 0.5em;
+  font-size: var(--heading-size);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.1rem;
+  text-shadow: var(--heading-shadow);
+}
+
+.articles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.6rem;
+}
+
+.articles > a {
   width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0.65rem;
+  box-shadow: 0 4px 0 var(--primary-color);
 }
 
-.newContentsMore {
+.articles > a:hover {
+  transform: translateY(-4px);
+}
+
+.articles h3 {
+  font-size: clamp(0.95rem, 1.18vw, 1.3rem);
+}
+
+.articles span {
+  font-size: 0.85rem;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(1.75rem, min(3vw, 5svh), 3.5rem);
+  font-weight: 700;
+}
+
+.bio {
+  max-width: 28em;
+  margin: 1.2em 0 1.6em;
+  font-size: clamp(1rem, min(1.3vw, 2.15svh), 1.5rem);
+  line-height: 2;
+}
+
+.more {
   display: flex;
-  justify-content: center;
-  margin-top: 1rem;
+  gap: 0.8rem;
+  align-items: center;
+  width: fit-content;
+  padding: 0.8em 1.5em;
+  font-weight: 700;
+  color: var(--main-bg-color);
+  background: var(--main-color);
+  border-radius: 2em;
+  box-shadow: 4px 4px var(--primary-color);
+}
+
+.more:hover {
+  color: var(--main-bg-color);
+  box-shadow: 0 4px var(--primary-color);
+  transform: translateX(4px);
+}
+
+/* Center the pair over the open palm in the landscape shot. */
+@media (min-aspect-ratio: 1 / 1) and (min-width: 640px) and (scripting: enabled) {
+  .latest .panel {
+    position: absolute;
+    top: calc(var(--screen) - var(--shot-size) * 0.43);
+    right: var(--gutter);
+    width: calc(2 * var(--half-width) - var(--shot-size) * 0.53);
+    translate: 0 -100%;
+  }
+
+  @media (height < 660px), (width < 850px) {
+    .latest .scroll {
+      font-size: 0;
+    }
+    .latest .scroll svg {
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (height < 660px) {
+    .bio {
+      margin-block: 0.8em 1em;
+      line-height: 1.75;
+    }
+  }
+
+  .latest h2 {
+    text-align: center;
+  }
+
+  .articles {
+    margin: 0;
+  }
+
+  .articles > a {
+    --lift: clamp(0, 1.1 - var(--distance) * 5, 1);
+    opacity: var(--lift);
+    translate: 0 calc((1 - var(--lift)) * 2.5rem);
+    transition: transform 0.2s;
+  }
+
+  .articles > a + a {
+    --lift: clamp(0, 1.05 - var(--distance) * 7, 1);
+  }
+
+  .articles:focus-within > a {
+    opacity: 1;
+    translate: none;
+  }
+
+  .latest .more {
+    position: absolute;
+    top: calc(100% + max(2rem, var(--shot-size) * 0.09));
+    right: 0;
+  }
+
+  @media (width < 800px) {
+    .articles h3 {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      padding: 0.2rem 0.4rem;
+      overflow: hidden;
+      -webkit-line-clamp: 2;
+      font-size: clamp(0.8125rem, 2vw, 0.95rem);
+      line-height: 1.35;
+    }
+
+    .bio,
+    .more {
+      font-size: 0.875rem;
+    }
+
+    .latest .more {
+      top: calc(100% + var(--shot-size) * 0.14);
+    }
+  }
+}
+
+@media (aspect-ratio < 1 / 1), (width < 640px) {
+  .home {
+    --present-scale: 0.56;
+    --profile-scale: 0.63;
+    --figure-size: calc(var(--screen) * 0.85);
+    --present-size: calc(var(--figure-size) * var(--present-scale));
+    --profile-size: calc(var(--figure-size) * var(--profile-scale));
+    --present-top: calc(56px - var(--screen) * 0.04);
+  }
+
+  @media (min-width: 600px) {
+    .home {
+      --present-scale: 0.64;
+    }
+  }
+
+  @media (min-width: 600px) and (min-height: 800px) and (orientation: portrait) {
+    .home {
+      --present-scale: 0.76;
+    }
+  }
+
+  .scroll {
+    bottom: 2.5svh;
+    left: max(4%, 4rem);
+    font-size: 0.875rem;
+    text-shadow: var(--heading-shadow);
+  }
+
+  .scroll svg {
+    font-size: 12px;
+    background: var(--main-bg-color);
+  }
+
+  .latest,
+  .profile {
+    align-items: flex-start;
+    justify-content: center;
+    padding: calc(var(--present-top) + var(--profile-size) * 0.86) 5vw
+      max(8svh, 64px);
+  }
+
+  .panel {
+    width: min(100%, 760px);
+    padding: clamp(1rem, 4vw, 2.5rem);
+    background: color-mix(in srgb, var(--main-bg-color) 95%, transparent);
+    border-radius: 1.25rem;
+    box-shadow: 0 4px 0 var(--primary-color);
+  }
+
+  .panel h2 {
+    font-size: clamp(2.25rem, 9vw, 3rem);
+  }
+
+  .latest {
+    padding-top: calc(var(--present-top) + var(--present-size) * 0.74);
+  }
+
+  .latest .panel {
+    position: relative;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  /* Wait until the presenting hand has cleared the first card. */
+  @media (scripting: enabled) {
+    .latest .panel:not(:focus-within) .articles,
+    .latest .panel:not(:focus-within) .more {
+      opacity: clamp(0, 1.35 - 7.5 * var(--distance), 1);
+    }
+  }
+
+  /* The portrait palm sits at (80%, 59%) of the square camera frame. */
+  .latest h2 {
+    position: absolute;
+    bottom: calc(100% + var(--present-size) * 0.2);
+    left: calc(50% + min(29vw, var(--present-size) * 0.3));
+    margin: 0;
+    font-size: clamp(1.35rem, min(8vw, var(--present-size) * 0.085), 3rem);
+    translate: -50% 0;
+  }
+
+  .articles {
+    margin-bottom: 1.3rem;
+  }
+
+  .latest .more {
+    margin-inline: auto;
+  }
+
+  .bio {
+    margin: 0.6rem 0 1.2rem;
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .more {
+    font-size: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll {
+    transition: none;
+  }
+
+  .panel {
+    transform: none;
+  }
+}
+
+@media (horizontal-viewport-segments: 2), (scripting: none) {
+  .scroll {
+    display: none;
+  }
+
+  .topArea {
+    position: relative;
+  }
+
+  .latest h2 {
+    position: static;
+    margin-bottom: 0.5em;
+    translate: none;
+  }
+
+  .latest,
+  .profile {
+    min-height: 0;
+    padding: 2rem;
+  }
+
+  .panel {
+    width: 100%;
+    pointer-events: auto;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (horizontal-viewport-segments: 2) {
-  .duoNone {
+  .home {
+    left: 0;
+    width: 100%;
+    margin: 0;
+  }
+
+  .topArea {
     display: none;
   }
 }
 
-@media screen and (min-width: 640px) {
-  .newContents > section {
-    width: 50%;
+@media (width < 600px) {
+  .articles {
+    grid-template-columns: 1fr;
+    width: min(100%, 39svh);
+    margin-inline: auto;
   }
 }
 
-@media screen and (min-width: 768px) {
-  .newContents > section {
-    width: 50%;
+@media (max-height: 700px) and ((width < 640px) or (aspect-ratio < 1 / 1)) {
+  .home {
+    --profile-scale: 0.5;
+  }
+
+  .profile .panel {
+    padding: 0.8rem 1rem;
+  }
+
+  .articles {
+    margin-bottom: 1rem;
+  }
+
+  .bio {
+    margin-bottom: 0.85rem;
+    font-size: 0.875rem;
+    line-height: 1.55;
   }
 }
 
-@media screen and (min-width: 1024px) {
-  .newContents > section {
-    width: 50%;
+@media (width < 600px) and (max-height: 700px) {
+  .articles {
+    width: min(100%, var(--screen) * 0.35);
+  }
+
+  .profile h2 {
+    margin-bottom: 0.25em;
+    font-size: 1.75rem;
+  }
+
+  .name {
+    font-size: 1.375rem;
+  }
+}
+
+@media (width < 360px) {
+  .profile .scroll {
+    font-size: 0;
+  }
+}
+
+/* The sticky stage can be taller than the visible part of a short screen. */
+@media (height < 540px) {
+  .topArea .scroll {
+    bottom: calc(100% - 97.5svh);
+  }
+}
+
+@media (width < 600px) and (max-height: 610px) {
+  .home {
+    --present-scale: 0.52;
+  }
+
+  .articles {
+    gap: 0.5rem;
+    width: min(100%, var(--screen) * 0.33);
+  }
+
+  .profile .panel {
+    padding: 0.6rem;
+  }
+}
+
+/* In landscape on a phone, keep the hand and the cards side by side. */
+@media (min-width: 640px) and (height < 540px) {
+  .home {
+    --screen: max(100svh, 360px);
+  }
+
+  .latest,
+  .profile {
+    padding-block: 3.75rem 3.5rem;
+  }
+
+  .panel h2 {
+    margin-bottom: 0.25em;
+    font-size: 2rem;
+  }
+
+  .latest .panel {
+    top: calc(var(--screen) - var(--shot-size) * 0.44);
+  }
+
+  .articles {
+    gap: 0.5rem;
+    margin-bottom: 0;
+  }
+
+  .articles h3,
+  .articles span,
+  .more,
+  .bio {
+    font-size: 0.8125rem;
+  }
+
+  .latest .more {
+    top: calc(100% + 1.5rem);
+  }
+
+  .profile .panel {
+    padding: 0;
+  }
+
+  .name {
+    font-size: 1.25rem;
+  }
+
+  .bio {
+    margin-block: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .scroll {
+    bottom: 2.5%;
+    font-size: 0.75rem;
   }
 }

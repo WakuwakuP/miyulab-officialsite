@@ -1,11 +1,26 @@
 'use client'
 
-import { SiteTop } from 'components/containers'
 import {
   type MutationCallback,
   useMutationObserver,
 } from 'hooks/useMutationObserver'
-import { type ReactNode, type RefObject, useRef } from 'react'
+import dynamic from 'next/dynamic'
+import {
+  type ReactNode,
+  type RefObject,
+  useRef,
+  useSyncExternalStore,
+} from 'react'
+
+const SiteTop = dynamic(() => import('components/containers/SiteTop'))
+const screenQuery = '(horizontal-viewport-segments: 2)'
+const watchScreens = (update: () => void) => {
+  const media = window.matchMedia(screenQuery)
+  media.addEventListener('change', update)
+  return () => media.removeEventListener('change', update)
+}
+const hasSecondScreen = () => window.matchMedia(screenQuery).matches
+const singleScreen = () => false
 
 export default function SurfaceDuoProvider({
   children,
@@ -16,6 +31,11 @@ export default function SurfaceDuoProvider({
   header: ReactNode
   footer: ReactNode
 }) {
+  const isDuo = useSyncExternalStore(
+    watchScreens,
+    hasSecondScreen,
+    singleScreen,
+  )
   const elemSurfaceDuoLeft = useRef<HTMLDivElement>(null)
   const elemContainer = useRef<HTMLDivElement>(null)
 
@@ -45,9 +65,7 @@ export default function SurfaceDuoProvider({
           {footer}
         </div>
       </div>
-      <div className="surface-duo-right">
-        <SiteTop />
-      </div>
+      <div className="surface-duo-right">{isDuo && <SiteTop />}</div>
     </>
   )
 }

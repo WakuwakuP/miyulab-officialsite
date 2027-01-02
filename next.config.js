@@ -20,6 +20,8 @@ const nextConfig = {
     ],
   },
   reactStrictMode: true,
+  // Next's Jest transform needs to compile Three's ES modules.
+  transpilePackages: process.env.NODE_ENV === 'test' ? ['three'] : [],
 }
 
 module.exports = nextConfig

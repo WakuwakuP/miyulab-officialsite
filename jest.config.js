@@ -13,6 +13,8 @@ const customJestConfig = {
     '^@/components/(.*)$': '<rootDir>/components/$1',
 
     '^@/pages/(.*)$': '<rootDir>/pages/$1',
+    // Use the same Three.js entry as the browser in the animation tests.
+    '^three$': '<rootDir>/node_modules/three/build/three.module.js',
   },
   modulePaths: ['<rootDir>/src'],
   passWithNoTests: true,
