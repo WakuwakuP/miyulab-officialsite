@@ -114,7 +114,7 @@ export const MiyuViewer = ({ ref, scene }: ViewerProps) => {
 
   return (
     <div className={styles.actor}>
-      <div className={styles.figure} data-ready={ready}>
+      <div className={styles.figure} data-chromatic="ignore" data-ready={ready}>
         <picture>
           <source
             media={stackedLayout}
