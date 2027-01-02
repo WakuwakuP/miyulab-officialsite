@@ -29,11 +29,11 @@ const Profile = () => (
     <h2>Profile</h2>
     <h3 className={styles.name}>みゆ</h3>
     <p className={styles.bio}>
-      「この編成、友だちに見せたいな」
+      ゲームで遊んだり、コードを書いたり。
       <br />
-      ゲーム中のそんなひとことが、
+      好きなゲームをもっと楽しむための
       <br />
-      ツール作りのきっかけです。
+      Webツールを作っています。
     </p>
     <Link className={styles.more} href="/products">
       プロダクトを見る <LuArrowRight aria-hidden="true" />
