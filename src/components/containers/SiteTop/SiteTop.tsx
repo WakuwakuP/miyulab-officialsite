@@ -60,7 +60,6 @@ export const SiteTop = ({ className = '', scene, viewerRef }: SiteTopProps) => {
         >
           <path d="M56 72 0 49 9 31ZM76 55 40 8 59 1ZM91 53 90 22 100 23Z" />
         </svg>
-        <div className={styles.barcode} />
       </div>
 
       <h2 className={styles.title}>MiyuLab</h2>
