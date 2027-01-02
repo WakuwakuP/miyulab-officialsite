@@ -8,9 +8,13 @@ import { type ContentModify } from 'types'
 
 export interface ContentCardProps {
   content: ContentModify
+  sizes?: string
 }
 
-export const ContentCard = ({ content }: ContentCardProps) => (
+export const ContentCard = ({
+  content,
+  sizes = '(width < 640px) 100vw, min(50vw, 512px)',
+}: ContentCardProps) => (
   <Link className={styles.card} href={`/content/detail/${content.id}`}>
     <div>
       <div className={styles.textarea}>
@@ -26,6 +30,7 @@ export const ContentCard = ({ content }: ContentCardProps) => (
           alt="thumbnail"
           className={styles.thumbnail}
           height={content.thumbnail.height}
+          sizes={sizes}
           src={content.thumbnail.url}
           width={content.thumbnail.width}
         />
@@ -33,6 +38,7 @@ export const ContentCard = ({ content }: ContentCardProps) => (
         <Image
           alt="thumbnail"
           className={styles.thumbnail}
+          sizes={sizes}
           src={thumbnailImage}
         />
       )}

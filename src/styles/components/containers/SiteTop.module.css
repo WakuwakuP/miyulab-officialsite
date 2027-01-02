@@ -211,7 +211,8 @@
 }
 
 .poster,
-.model {
+.model,
+.model canvas {
   position: absolute;
   inset: 0;
   display: block;

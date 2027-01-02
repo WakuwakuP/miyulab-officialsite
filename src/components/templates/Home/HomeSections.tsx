@@ -33,6 +33,13 @@ export const HomeSections = ({ latest, profile }: HomeSectionsProps) => {
   const latestRef = useRef<HTMLElement>(null)
   const profileRef = useRef<HTMLElement>(null)
 
+  // Only the homepage starts with an all-Latin hero. Load the larger
+  // unicode-range tables for the article and profile panels after hydration.
+  useEffect(() => {
+    void import('@fontsource/m-plus-1p/400.css')
+    void import('@fontsource/m-plus-1p/700.css')
+  }, [])
+
   useEffect(() => {
     const root = home.current
     const articles = latestRef.current

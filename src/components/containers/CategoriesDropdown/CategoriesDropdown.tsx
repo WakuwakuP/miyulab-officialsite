@@ -27,7 +27,9 @@ export const CategoriesDropdown = async () => {
     <ul className={styles.dropdownList}>
       {categories.map((cat) => (
         <li key={cat.id}>
-          <Link href={`/content/category/${cat.id}`}>{cat.name}</Link>
+          <Link href={`/content/category/${cat.id}`} prefetch={false}>
+            {cat.name}
+          </Link>
         </li>
       ))}
     </ul>

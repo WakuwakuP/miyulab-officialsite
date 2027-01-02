@@ -1,13 +1,15 @@
 'use client'
 
-import { Toc } from 'components/containers'
-import { AdSense, PageTitle } from 'components/parts'
+import Toc from 'components/containers/Toc'
+import AdSense from 'components/parts/AdSense'
+import PageTitle from 'components/parts/PageTitle'
 import {
   type MutationCallback,
   useMutationObserver,
 } from 'hooks/useMutationObserver'
 import Link from 'next/link'
 import { type RefObject, useEffect, useRef } from 'react'
+import { preinit } from 'react-dom'
 import styles from 'styles/components/templates/ContentDetail.module.css'
 import { type Category, type ContentModify } from 'types'
 
@@ -56,15 +58,27 @@ export const ContentDetail = ({
   )
 
   useEffect(() => {
-    if (window.twttr) {
-      window.twttr.widgets.load(ref.current)
+    if (!content.content.includes('twitter-')) return
+    const article = ref.current
+    if (
+      !article?.querySelector(
+        '.twitter-tweet, .twitter-timeline, .twitter-video, .twitter-follow-button, .twitter-share-button',
+      )
+    )
+      return
+    // widgets.js scans the document on first load. Later navigations only
+    // need to refresh the newly inserted article.
+    if (window.twttr?.widgets) {
+      window.twttr.widgets.load(article)
+    } else {
+      preinit('https://platform.twitter.com/widgets.js', { as: 'script' })
     }
-  })
+  }, [content.content])
 
   return (
     <>
       <PageTitle bgText="blog">{content.title}</PageTitle>
-      {content.publishedAt && <p>{content.publishedAt}</p>}
+      {content.publishedAt ? <p>{content.publishedAt}</p> : null}
       <ul>
         {content.category.map((category: Category) => (
           <li key={category.id}>
