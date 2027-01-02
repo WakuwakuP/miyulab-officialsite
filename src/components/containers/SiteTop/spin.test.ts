@@ -1,9 +1,35 @@
 // biome-ignore-all lint/style/noMagicNumbers: Sample times and angles during the spin.
 import { expect, test } from '@jest/globals'
-import { Bone, Group, MathUtils, PerspectiveCamera } from 'three'
+import { Bone, Group, MathUtils, PerspectiveCamera, Vector2 } from 'three'
 import { frameShot } from './camera'
 import { createHairMotion } from './hair'
+import { frameFade } from './miyuShader'
 import { cues } from './motion'
+
+test.each([
+  [1, 0.13, 0.36],
+  [1.5, 0.07, 0.275],
+  [2, 0.01, 0.19],
+  [4, 0.01, 0.19],
+  [5, 0.13, 0.36],
+])('the stacked canvas matches the poster fade at %s', (time, bottom, top) => {
+  for (const size of [640, 768, 1280]) {
+    const fade = frameFade(new Vector2(), time, true, size)
+    expect(fade.x / size).toBeCloseTo(bottom)
+    expect((fade.x + 1 / fade.y) / size).toBeCloseTo(top)
+  }
+})
+
+test('the salute and landscape frames stay opaque to the bottom edge', () => {
+  for (const time of [0, 1, 2, 3]) {
+    const fade = frameFade(new Vector2(), time, false, 768)
+    expect(-fade.x * fade.y).toBeGreaterThanOrEqual(1)
+  }
+  for (const time of [0, 2.9, 3]) {
+    const fade = frameFade(new Vector2(), time, true, 768)
+    expect(-fade.x * fade.y).toBeCloseTo(1)
+  }
+})
 
 test.each([false, true])(
   'the camera rises without orbiting the spinning rig (stacked: %s)',

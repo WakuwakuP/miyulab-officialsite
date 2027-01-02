@@ -6,12 +6,13 @@ import {
   PerspectiveCamera,
   ShaderMaterial,
   SkinnedMesh,
+  Vector2,
   WebGLRenderer,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { frameShot } from './camera'
 import { createHairMotion } from './hair'
-import { miyuFragment, miyuVertex, surfaces } from './miyuShader'
+import { frameFade, miyuFragment, miyuVertex, surfaces } from './miyuShader'
 import { stackedLayout } from './motion'
 
 export interface MiyuModel {
@@ -20,6 +21,7 @@ export interface MiyuModel {
 }
 
 const maxSize = 1280
+const touchSize = 768
 const movingSize = 640
 const stillDelay = 100
 const pixelRatioLimit = 1.5
@@ -34,6 +36,7 @@ const blinkDuration = 160
 function prepareMeshes(scene: Group) {
   const meshes: SkinnedMesh[] = []
   const materials = new Set<MeshBasicMaterial>()
+  const fade = new Vector2()
   scene.traverse((mesh) => {
     if (!(mesh instanceof SkinnedMesh)) return
     const material = mesh.material as MeshBasicMaterial
@@ -53,6 +56,7 @@ function prepareMeshes(scene: Group) {
       side: material.side,
       transparent: material.transparent,
       uniforms: {
+        fade: { value: fade },
         illustration: { value: map },
         overlay: { value: material.transparent },
         surface: { value: surfaces[material.name] ?? 0 },
@@ -85,6 +89,7 @@ function prepareMeshes(scene: Group) {
         if (mesh.material instanceof ShaderMaterial) mesh.material.dispose()
       }
     },
+    fade,
   }
 }
 
@@ -92,6 +97,11 @@ export async function createMiyuModel(
   canvas: HTMLCanvasElement,
   signal: AbortSignal,
 ): Promise<MiyuModel> {
+  // Keep a single drawing buffer through the entire transition on tablets.
+  // Reallocating the multisampled canvas stalls the first and last frames.
+  const touch = window.matchMedia(
+    '(any-pointer: coarse) and (min-resolution: 1.5dppx)',
+  ).matches
   const renderer = new WebGLRenderer({
     alpha: true,
     antialias: true,
@@ -122,6 +132,7 @@ export async function createMiyuModel(
       '',
     )
     meshes = prepareMeshes(scene)
+    const { fade } = meshes
     signal.throwIfAborted()
     const mixer = new AnimationMixer(scene)
     const actions = animations.map((clip) => mixer.clipAction(clip))
@@ -133,16 +144,18 @@ export async function createMiyuModel(
       signal.throwIfAborted()
     }
 
-    const render = (resolution = size) => {
+    const render = (limit = maxSize) => {
+      const resolution = touch ? size : Math.min(size, limit)
       if (!resolution) return
       if (canvas.width !== resolution || canvas.height !== resolution) {
         renderer.setSize(resolution, resolution, false)
       }
+      frameFade(fade, position, layout.matches, resolution)
       renderer.render(scene, camera)
     }
     const measure = () =>
       Math.min(
-        maxSize,
+        touch ? touchSize : maxSize,
         Math.ceil(
           canvas.clientHeight *
             Math.min(window.devicePixelRatio, pixelRatioLimit),
@@ -184,7 +197,7 @@ export async function createMiyuModel(
         1 - Math.abs((2 * (phase - blinkStart)) / blinkDuration - 1),
       )
       meshes?.blink(Math.sin((blink * Math.PI) / 2))
-      render(blowing ? Math.min(size, idleSize) : size)
+      render(blowing ? idleSize : maxSize)
       if (blowing) wake()
       else timer = window.setTimeout(wake, idleCycle - phase)
     }
@@ -210,7 +223,7 @@ export async function createMiyuModel(
       meshes?.blink(0)
       settledAt = performance.now()
       hair(settledAt / second, time, 0)
-      render(Number.isInteger(time) ? size : Math.min(size, movingSize))
+      render(Number.isInteger(time) ? maxSize : movingSize)
       timer = window.setTimeout(wake, stillDelay)
     }
     const reframe = () => seek(position)

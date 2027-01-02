@@ -1,3 +1,28 @@
+import { type Vector2 } from 'three'
+import { cues, framingTime, layoutTime } from './motion'
+
+// Match the poster gradient in SiteTop.module.css. WebGL measures from the
+// bottom of the drawing buffer, before CSS scales the character into place.
+const articleFade = { bottom: 0.14, top: 0.36 }
+const profileFade = { bottom: 0.02, top: 0.19 }
+const fadeMargin = 0.01
+
+export function frameFade(
+  fade: Vector2,
+  time: number,
+  stacked: boolean,
+  size: number,
+) {
+  if (!stacked) return fade.set(-1, 1)
+  const progress = layoutTime(framingTime(time, stacked))
+  const latest = Math.max(0, 1 - Math.abs(progress - cues.latest))
+  const profile = Math.max(0, 1 - Math.abs(progress - cues.profile))
+  const bottom =
+    articleFade.bottom * latest + profileFade.bottom * profile - fadeMargin
+  const top = articleFade.top * latest + profileFade.top * profile
+  return fade.set(bottom * size, 1 / ((top - bottom) * size))
+}
+
 // One unlit program for the whole rig. The illustration textures and the
 // palette below use display-space colours, as in the original posters.
 export const miyuVertex = `
@@ -38,6 +63,7 @@ export const surfaces: Record<string, number> = {
 
 export const miyuFragment = `
   uniform sampler2D illustration;
+  uniform vec2 fade;
   uniform int surface;
   uniform bool overlay;
   varying vec2 texCoords;
@@ -77,6 +103,9 @@ export const miyuFragment = `
     } else if (surface == 8) {
       c *= vec3(1.12, 1.0, 1.06);
     }
-    gl_FragColor = vec4(c, overlay ? texel.a : 1.0);
+    // Opaque materials write directly to the premultiplied drawing buffer.
+    // The eye overlays use Three's normal alpha blending.
+    float opacity = clamp((gl_FragCoord.y - fade.x) * fade.y, 0.0, 1.0);
+    gl_FragColor = overlay ? vec4(c, texel.a * opacity) : vec4(c, 1.0) * opacity;
   }
 `

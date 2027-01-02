@@ -24,7 +24,7 @@
     4
   );
   --center: calc(
-    50% +
+    50cqw +
     var(--right-x) *
     (1 - var(--pan)) +
     var(--palm-x) *
@@ -116,15 +116,16 @@
 }
 
 .ring {
+  --ring-position: translate(calc(var(--focus) - 50%), -50%);
   position: absolute;
   top: 52%;
-  left: var(--focus);
+  left: 0;
   width: min(58cqw, 89cqh);
   aspect-ratio: 1;
   background: var(--pink);
   border: min(2.3cqw, 3.7cqh) solid #ffffffa6;
   border-radius: 50%;
-  transform: translate(-50%, -50%);
+  transform: var(--ring-position);
   transition: translate 0.65s ease-out;
   animation: pulse 0.6s ease-out;
 }
@@ -153,20 +154,29 @@
 .spark,
 .impact {
   position: absolute;
+  top: 0;
+  left: 0;
   width: min(8cqw, 13cqh);
 }
 
 .spark {
-  top: calc(18% - 6% * var(--profile));
-  left: clamp(4%, var(--focus) + (0.25 - 0.67 * var(--pan)) * var(--size), 89%);
-  transform: rotate(calc(8deg - 90deg * var(--latest)));
+  --spark-x: clamp(
+    4cqw,
+    var(--focus) +
+    (0.25 - 0.67 * var(--pan)) *
+    var(--size),
+    89cqw
+  );
+  --spark-y: calc(18cqh - 6cqh * var(--profile));
+  transform: translate(var(--spark-x), var(--spark-y))
+    rotate(calc(8deg - 90deg * var(--latest)));
 }
 
 .impact {
-  top: 15%;
-  left: calc(var(--focus) - var(--size) * 0.41);
+  --impact-x: calc(var(--focus) - var(--size) * 0.41);
+  --impact-y: 15cqh;
   width: min(6.6cqw, 10cqh);
-  transform: rotate(-9deg);
+  transform: translate(var(--impact-x), var(--impact-y)) rotate(-9deg);
 }
 
 .title {
@@ -193,10 +203,10 @@
 .figure {
   position: absolute;
   top: max(100% - var(--size), 64px - 14cqh);
-  left: var(--center);
+  left: 0;
   height: var(--size);
   aspect-ratio: 1;
-  transform: translateX(-50%);
+  transform: translateX(calc(var(--center) - 50%));
   transform-origin: 50% 0;
 }
 
@@ -243,7 +253,7 @@
 @keyframes pulse {
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.85) rotate(-17deg);
+    transform: var(--ring-position) scale(0.85) rotate(-17deg);
   }
 }
 
@@ -267,23 +277,21 @@
   }
 
   .figure {
-    top: calc(
-      16% -
-      (20% - 56px) *
+    --figure-y: calc(
+      16cqh -
+      (20cqh - 56px) *
       var(--reading) +
-      15% *
+      15cqh *
       var(--rise) +
-      8.8% *
+      8.8cqh *
       var(--overhead)
     );
-    left: calc(46% + 4% * var(--reading));
+    top: 0;
     height: 85cqh;
-    /* Keep the fade attached to the canvas as the figure moves up. */
-    mask-image: linear-gradient(
-      black calc(100% - 36% * var(--latest) - 19% * var(--profile)),
-      transparent calc(101% - 14% * var(--latest) - 2% * var(--profile))
-    );
-    transform: translateX(-50%)
+    transform: translate(
+        calc(46cqw + 4cqw * var(--reading) - 50%),
+        var(--figure-y)
+      )
       scale(
         calc(
           1 -
@@ -296,31 +304,56 @@
       );
   }
 
+  /* WebGL applies this fade in its existing draw pass. Only the still image
+     needs a CSS mask, which would otherwise cover the full canvas on Retina. */
+  .poster {
+    mask-image: linear-gradient(
+      black calc(100% - 36% * var(--latest) - 19% * var(--profile)),
+      transparent calc(101% - 14% * var(--latest) - 2% * var(--profile))
+    );
+  }
+
   .ring {
-    top: calc(
-      48% -
-      13% *
+    --ring-y: calc(
+      48cqh -
+      13cqh *
       var(--reading) +
-      10% *
+      10cqh *
       var(--rise) +
-      4.95% *
+      4.95cqh *
       var(--overhead)
     );
+    --ring-position: translate(-50%, calc(var(--ring-y) - 50%));
+    top: 0;
     left: 50%;
     width: min(108cqw, 73cqh);
     border-width: 5cqw;
   }
 
   .spark {
-    top: 17%;
-    left: 80%;
+    --spark-y: 17cqh;
+    --spark-x: 80cqw;
     width: 13cqw;
   }
 
   .impact {
-    top: 30%;
-    left: 5%;
+    --impact-y: 30cqh;
+    --impact-x: 5cqw;
     width: 11cqw;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the static gradients out of the moving ring's repaint area. */
+  .bubbles,
+  .ring,
+  .ring::after {
+    will-change: transform;
+  }
+
+  .field::before,
+  .field::after {
+    will-change: opacity;
   }
 }
 
