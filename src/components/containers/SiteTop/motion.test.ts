@@ -6,9 +6,19 @@ import {
   cues,
   framingTime,
   layoutTime,
+  panelsFit,
   sceneAt,
   scrollTime,
 } from './motion'
+
+test('snap tolerates rounding but never traps taller panels or a hidden stage', () => {
+  expect(panelsFit(1366, 1366, 1366, 1366)).toBe(true)
+  expect(panelsFit(1366, 1367, 1367, 1367)).toBe(true)
+  expect(panelsFit(1366, 1368, 1366, 1366)).toBe(false)
+  expect(panelsFit(1366, 1366, 1368, 1366)).toBe(false)
+  expect(panelsFit(1366, 1366, 1366, 1368)).toBe(false)
+  expect(panelsFit(1366, 0, 720, 720)).toBe(false)
+})
 
 test('scroll progress holds the article pose until a tall panel clears', () => {
   const height = 800

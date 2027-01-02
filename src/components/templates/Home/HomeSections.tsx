@@ -8,6 +8,7 @@ import {
   cues,
   framingTime,
   layoutTime,
+  panelsFit,
   type Scene,
   sceneAt,
   scrollTime,
@@ -115,13 +116,14 @@ export const HomeSections = ({ latest, profile }: HomeSectionsProps) => {
     }
     const restore = () => {
       if (reduced.matches) shortcut = undefined
-      const height = document.documentElement.clientHeight
       root.toggleAttribute(
         'data-snap',
-        articles.offsetTop > 0 &&
-          articles.offsetTop <= height &&
-          articles.offsetHeight <= height &&
-          bio.offsetHeight <= height,
+        panelsFit(
+          document.documentElement.clientHeight,
+          articles.offsetTop,
+          articles.offsetHeight,
+          bio.offsetHeight,
+        ),
       )
       sync()
     }

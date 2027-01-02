@@ -26,6 +26,15 @@ export const scrollTime = (
   height: number,
 ) => ease(latestTop, height) + ease(profileTop, height)
 
+// The browser rounds the viewport and sections sized with 100svh separately.
+// Allow one CSS pixel of drift, but keep taller sections freely scrollable.
+export const panelsFit = (
+  viewport: number,
+  stage: number,
+  articles: number,
+  profile: number,
+) => stage > 0 && Math.max(stage, articles, profile) <= viewport + 1
+
 // The GLB and camera use the same six one-second shots. Each starts at
 // its array index. Adjacent shots share an exact pose, including the hands.
 const { top, latest, profile } = cues
