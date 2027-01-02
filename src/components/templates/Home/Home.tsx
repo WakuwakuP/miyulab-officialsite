@@ -27,10 +27,7 @@ const Latest = ({ contents }: HomeProps) => (
 const Profile = () => (
   <>
     <h2>Profile</h2>
-    <div className={styles.name}>
-      <h3>みゆ</h3>
-      <span>@waku_P</span>
-    </div>
+    <h3 className={styles.name}>みゆ</h3>
     <p className={styles.bio}>
       「この編成、友だちに見せたいな」
       <br />
