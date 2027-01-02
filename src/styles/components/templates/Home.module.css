@@ -278,19 +278,12 @@
     bottom: 2.5svh;
     left: max(4%, 4rem);
     font-size: 0.875rem;
-  }
-
-  .topArea .scroll {
-    bottom: 3.3%;
-    left: 50%;
-    font-size: 0;
-    background: var(--main-bg-color);
-    border-radius: 50%;
-    translate: -50% 0;
+    text-shadow: var(--heading-shadow);
   }
 
   .scroll svg {
     font-size: 12px;
+    background: var(--main-bg-color);
   }
 
   .latest,
