@@ -1,3 +1,4 @@
+import { HomeLink } from 'components/parts/HomeLink'
 import Link from 'next/link'
 import { type ReactNode } from 'react'
 
@@ -12,7 +13,7 @@ export const Header = ({ categoriesDropdown }: HeaderProps) => (
     <nav className={`container ${styles.header}`}>
       <div>
         <h1 className={styles.title}>
-          <Link href={'/'}>MiyuLab</Link>
+          <HomeLink>MiyuLab</HomeLink>
         </h1>
       </div>
       <ul className={styles.menu}>

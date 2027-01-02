@@ -3,6 +3,11 @@
 :root {
   --main-color: #464646;
   --main-bg-color: #ffffff;
+  --heading-shadow:
+    1px 1px 0 var(--main-bg-color), -1px -1px 0 var(--main-bg-color),
+    -1px 1px 0 var(--main-bg-color), 1px -1px 0 var(--main-bg-color),
+    0 -1px 0 var(--main-bg-color), 0 1px 0 var(--main-bg-color),
+    1px 0 0 var(--main-bg-color), -1px 0 0 var(--main-bg-color);
   --main-bg-color-alpha: rgba(255, 255, 255, 0.2);
   --hover-color: #ffffff;
   --hover-bg-color: #464646;
@@ -170,4 +175,19 @@ a.btn:hover {
   line-height: 0;
   -webkit-transform: translateX(-50%) translateY(-50%);
   transform: translateX(-50%) translateY(-50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-miyu-home]) {
+    scroll-behavior: smooth;
+    scroll-snap-type: y proximity;
+  }
+
+  @media (min-width: 640px) and (min-height: 580px) and (
+      min-aspect-ratio: 1 / 1
+    ) {
+    html:has([data-miyu-home]) {
+      scroll-snap-type: y mandatory;
+    }
+  }
 }

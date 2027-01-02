@@ -10,7 +10,7 @@ import { type ReactNode } from 'react'
 
 // Handle missing environment variables gracefully during build
 const BASE_URL = process.env.BASE_URL || 'localhost:3000'
-const SITE_TITLE = process.env.SITE_TITLE || 'Miyulab Official Site'
+const SITE_TITLE = process.env.SITE_TITLE || 'MiyuLab Official Site'
 const SITE_DESCRIPTION = process.env.SITE_DESCRIPTION
 const SITE_NAME = process.env.SITE_NAME ?? SITE_TITLE
 const TWITTER_HANDLE = process.env.TWITTER_HANDLE
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ja">
+    <html data-scroll-behavior="smooth" lang="ja">
       <head>
         {process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_TOKEN && (
           <script
